@@ -45,6 +45,18 @@ class StubBroker:
         )
 
 
+async def _empty_extract(url, domain=None):
+    from argus.extraction.models import ExtractedContent
+    return ExtractedContent(
+        url=url,
+        title="",
+        text="",
+        word_count=0,
+        quality_passed=False,
+        error="extraction failed",
+    )
+
+
 def _extract_result(url: str, title: str = "Title", words: int = 120):
     text = " ".join(["word"] * (words - 1) + ["done."])
     return ExtractedContent(
@@ -217,4 +229,76 @@ async def test_search_and_summarize_workflow(monkeypatch, tmp_path):
     assert len(result.summary_sections) == 1
     assert result.summary_sections[0].heading == "Answer"
     assert "synthesized summary answer" in result.summary_sections[0].body
+
+
+@pytest.mark.asyncio
+async def test_recover_article_no_candidates_raises(monkeypatch, tmp_path):
+    monkeypatch.setenv("ARGUS_DATA_ROOT", str(tmp_path / "data"))
+
+    from argus.workflows import WorkflowService
+
+    class EmptyBroker:
+        async def search(self, query):
+            from argus.models import SearchResponse, SearchMode
+            return SearchResponse(query=query.query, mode=query.mode, results=[])
+
+    service = WorkflowService(EmptyBroker())
+    result = await service.recover_article(url="https://dead.example.com/ghost")
+
+    assert result.status.value == "failed"
+    assert "No recovery candidates found" in (result.error or "")
+
+
+@pytest.mark.asyncio
+async def test_recover_article_all_extractions_fail(monkeypatch, tmp_path):
+    monkeypatch.setenv("ARGUS_DATA_ROOT", str(tmp_path / "data"))
+
+    from argus.workflows import WorkflowService
+    from argus.workflows import service as workflow_service_module
+
+    monkeypatch.setattr(workflow_service_module, "extract_url", _empty_extract)
+
+    service = WorkflowService(StubBroker())
+    result = await service.recover_article(url="https://dead.example.com/post")
+
+    assert result.status.value == "failed"
+    assert result.error is not None
+
+
+@pytest.mark.asyncio
+async def test_capture_site_empty_extraction(monkeypatch, tmp_path):
+    monkeypatch.setenv("ARGUS_DATA_ROOT", str(tmp_path / "data"))
+
+    from argus.workflows import WorkflowService
+    from argus.workflows import service as workflow_service_module
+
+    monkeypatch.setattr(workflow_service_module, "extract_url", _empty_extract)
+
+    service = WorkflowService(StubBroker())
+
+    async def fake_sitemap(url):
+        return [f"{url}/missing"]
+
+    async def fake_links(url):
+        return []
+
+    monkeypatch.setattr(service, "_load_sitemap_urls", fake_sitemap)
+    monkeypatch.setattr(service, "_fetch_links", fake_links)
+
+    result = await service.capture_site(url="https://site.example.com", soft_page_limit=1, hard_page_limit=1)
+
+    assert result.status.value == "failed"
+    assert "extractable" in (result.error or "")
+
+
+@pytest.mark.asyncio
+async def test_get_run_returns_none_for_unknown(monkeypatch, tmp_path):
+    monkeypatch.setenv("ARGUS_DATA_ROOT", str(tmp_path / "data"))
+
+    from argus.workflows import WorkflowService
+
+    service = WorkflowService(StubBroker())
+    result = service.get_run("nonexistent-run-id")
+
+    assert result is None
 

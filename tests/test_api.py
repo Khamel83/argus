@@ -475,3 +475,110 @@ class TestWorkflowEndpoints:
         resp = client.get("/api/workflows/wf-1")
         assert resp.status_code == 200
         assert resp.json()["status_url"] == "/api/workflows/wf-1"
+
+    def test_capture_site_endpoint(self):
+        from fastapi.testclient import TestClient
+        from argus.api.main import create_app
+        from argus.workflows.models import WorkflowKind, WorkflowResult, WorkflowStatus
+
+        mock_broker = MagicMock()
+        mock_broker.get_provider_status = MagicMock(return_value={"effective_status": "enabled"})
+        mock_broker.health_tracker.get_all_status = MagicMock(return_value={})
+        mock_broker.budget_tracker = MagicMock()
+
+        mock_workflows = MagicMock()
+        mock_workflows.start_capture_site = AsyncMock(return_value=WorkflowResult(
+            run_id="wf-capture",
+            kind=WorkflowKind.CAPTURE_SITE,
+            status=WorkflowStatus.RUNNING,
+            target="https://example.com",
+            status_url="/api/workflows/wf-capture",
+            snapshot_dir="/tmp/argus/snapshots/capture-site/example-com/wf-capture",
+        ))
+
+        app = create_app(broker=mock_broker)
+        app.state.get_workflows = lambda: mock_workflows
+        client = TestClient(app)
+
+        resp = client.post("/api/workflows/capture-site", json={"url": "https://example.com"})
+        assert resp.status_code == 200
+        assert resp.json()["run_id"] == "wf-capture"
+        assert resp.json()["kind"] == "capture-site"
+
+    def test_build_research_pack_endpoint(self):
+        from fastapi.testclient import TestClient
+        from argus.api.main import create_app
+        from argus.workflows.models import WorkflowKind, WorkflowResult, WorkflowStatus
+
+        mock_broker = MagicMock()
+        mock_broker.get_provider_status = MagicMock(return_value={"effective_status": "enabled"})
+        mock_broker.health_tracker.get_all_status = MagicMock(return_value={})
+        mock_broker.budget_tracker = MagicMock()
+
+        mock_workflows = MagicMock()
+        mock_workflows.start_build_research_pack = AsyncMock(return_value=WorkflowResult(
+            run_id="wf-research",
+            kind=WorkflowKind.BUILD_RESEARCH_PACK,
+            status=WorkflowStatus.RUNNING,
+            target="My Topic",
+            status_url="/api/workflows/wf-research",
+            snapshot_dir="/tmp/argus/snapshots/build-research-pack/my-topic/wf-research",
+        ))
+
+        app = create_app(broker=mock_broker)
+        app.state.get_workflows = lambda: mock_workflows
+        client = TestClient(app)
+
+        resp = client.post("/api/workflows/build-research-pack", json={"topic": "My Topic"})
+        assert resp.status_code == 200
+        assert resp.json()["run_id"] == "wf-research"
+        assert resp.json()["kind"] == "build-research-pack"
+
+    def test_search_and_summarize_endpoint(self):
+        from fastapi.testclient import TestClient
+        from argus.api.main import create_app
+        from argus.workflows.models import WorkflowKind, WorkflowResult, WorkflowStatus
+
+        mock_broker = MagicMock()
+        mock_broker.get_provider_status = MagicMock(return_value={"effective_status": "enabled"})
+        mock_broker.health_tracker.get_all_status = MagicMock(return_value={})
+        mock_broker.budget_tracker = MagicMock()
+
+        mock_workflows = MagicMock()
+        mock_workflows.start_search_and_summarize = AsyncMock(return_value=WorkflowResult(
+            run_id="wf-summarize",
+            kind=WorkflowKind.SEARCH_AND_SUMMARIZE,
+            status=WorkflowStatus.RUNNING,
+            target="test query",
+            status_url="/api/workflows/wf-summarize",
+            snapshot_dir="/tmp/argus/snapshots/search-and-summarize/wf-summarize",
+        ))
+
+        app = create_app(broker=mock_broker)
+        app.state.get_workflows = lambda: mock_workflows
+        client = TestClient(app)
+
+        resp = client.post("/api/workflows/search-and-summarize", json={"query": "test query"})
+        assert resp.status_code == 200
+        assert resp.json()["run_id"] == "wf-summarize"
+        assert resp.json()["kind"] == "search-and-summarize"
+
+    def test_workflow_status_404(self):
+        from fastapi.testclient import TestClient
+        from argus.api.main import create_app
+
+        mock_broker = MagicMock()
+        mock_broker.get_provider_status = MagicMock(return_value={"effective_status": "enabled"})
+        mock_broker.health_tracker.get_all_status = MagicMock(return_value={})
+        mock_broker.budget_tracker = MagicMock()
+
+        mock_workflows = MagicMock()
+        mock_workflows.get_run = MagicMock(return_value=None)
+
+        app = create_app(broker=mock_broker)
+        app.state.get_workflows = lambda: mock_workflows
+        client = TestClient(app)
+
+        resp = client.get("/api/workflows/nonexistent")
+        assert resp.status_code == 404
+        assert "nonexistent" in resp.json()["detail"]
