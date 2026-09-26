@@ -1,83 +1,62 @@
-# LLM Overview — argus
+<!-- janitor:begin:overview -->
+<!-- janitor:fingerprint:overview sha256=80e9bee3396a4d87dadf9f8ad30ed2b2f6f0f4406e67744c3265356547ceba16 managed=5813e837d4d036572fd8dfb19987df1c1999b019571e36d2602271409303aa85 -->
+# LLM-OVERVIEW — argus
+> Current compressed briefing. Updated 2026-09-25. Agent behavior is defined in `AGENTS.md`. This derived file is not an independent authority.
 
-> **What this file is for:** a machine-generated snapshot of repo state (recent
-> commits, env vars in use, top-level layout) intended for LLM agents that want
-> a quick situational summary without crawling the whole repo. It is regenerated
-> by a daily cron — **do not hand-edit this file**, your changes will be
-> overwritten. For the curated AI-agent guide see [AGENTS.md](AGENTS.md); for
-> user docs see [README.md](README.md); for the structured tool/CLI surface see
-> [llms.txt](llms.txt) and [llms-full.txt](llms-full.txt).
+## What this repo is
 
-*Updated: 2026-05-10 07:35 UTC | Tier: standard | Auto-updated: daily cron*
+Argus is an internet search, content extraction, and retrieval infrastructure platform built for AI coding agents. It provides a unified gateway across 14 search providers, manages tier-based and topology-aware request routing, extracts full-text web pages via an automated fallback chain, and generates citation-backed local research artifacts.
 
-## What This Is
-Retrieval platform for AI agents. Argus routes search across 14 providers, recovers dead URLs, captures important site content, builds local docs-plus-research packs, and persists everything with traceable local artifacts.
+Key functional capabilities include:
+- **Provider Aggregation & Tier Routing:** Routes across 14 providers categorized into Tier 0 free/scraped (SearXNG, DuckDuckGo, Yahoo, GitHub, WolframAlpha computed answers), Tier 1 monthly recurring (Brave, Tavily, Exa, Linkup, Parallel AI), and Tier 3 one-time credits (Serper, You.com, Valyu, SearchAPI). Supports `--free` / `free_only` constraints and skips budget-exhausted providers automatically.
+- **Topology-Aware Routing & Adaptive Domain Memory:** Identifies egress environment (residential vs. datacenter) to bypass IP blocks. Uses domain memory to dynamically route domains that fail on datacenter egress to residential nodes.
+- **Universal Provenance:** Attaches `egress` (residential|datacenter), `machine`, and `source_type` metadata to every search result and extraction record.
+- **Content Extraction Chain:** A 12-step chain (Trafilatura → Crawl4AI → Obscura → Playwright → Jina Reader → Valyu Contents → Firecrawl → You.com Contents → Wayback Machine → archive.is) with intermediate quality gates and article/feed completeness assessments.
+- **Persistent Retrieval Workflows:** Generates local research packs (`build-research-pack`), recovers moved or dead URLs (`recover-article`), and discovers/captures domain docs (`capture-site`) to user data directories rather than the source repository.
+- **Current Operational Status (September 2026 Checkpoint):** Beta status. HTTP API and MCP adapter are operational with sampled free providers (SearXNG, Yahoo, GitHub). DuckDuckGo is intermittent and fails closed on acquisition policy blocks. Paid providers remain unadmitted pending non-secret account-scope and credential-version bindings.
 
-## Current State
-*Status: 🟢 active from local git history*
+## Machine & Host Ownership
 
-**Active work:**
-- c55888a chore: bootstrap LLM-OVERVIEW files 2026-05-10
-- 591bcfb feat: persist workflow status and extraction mode
-- a6145b7 feat: improve MCP configuration automation and client support
-- c483015 docs: remove remaining machine-specific assumptions and update roadmap
-- ae8dda0 test: add comprehensive hardening tests for residential worker
-- 7493f57 chore: bump version to 1.6.0 and update changelog
+- **Production Authority:** Homelab Docker is the sole production runtime authority. It runs the HTTP API (loopback port 8270), stateless MCP adapter (loopback port 8271), internal PostgreSQL (`homelab-postgres`), and self-hosted SearXNG behind Tailscale Serve HTTPS ingress.
+- **Production Persistence:** Dedicated PostgreSQL instance (`homelab-postgres`, with temporary `atlas-postgres` alias) managing accepted operations, provider spend, readiness leases, and outbox state (Alembic schema 0009 / 0011). Database recovery and retention toolkits (`ops/postgres/`) enforce read-only retention planning (7 daily, 5 weekly, 12 monthly restore sets) and validated restore verifications.
+- **Retired Platforms:** Legacy Mac launchd services, OCI instances, and host-level residential workers are completely retired; they are not valid production or rollback targets. Mac environments are strictly for development.
+- **Standalone Development:** Local development uses zero-config SQLite (`~/.local/share/argus/argus.db`). Direct broker execution and local MCP standalone mode require explicit opt-in (`ARGUS_MCP_STANDALONE=true`). Production MCP operates solely as a stateless client requiring `ARGUS_AUTHORITY_URL` and `ARGUS_AUTHORITY_TOKEN`.
+- **Fleet Attribution & Downstream Ownership:** Callers must pass client identifiers (`caller`, e.g., `maya-lane-b`, `hermes`, `mcp`), which are subject to server-side tier caps (`ARGUS_CALLER_TIER_CAPS`). Downstream service Maya owns long-term user-visible retrieval capture and receives accepted extraction deliveries via a durable intent bridge.
 
-**Known issues:**
-- No known issue found in recent commit subjects or local TODO/BLOCKERS docs.
+## What is actually built
 
-**Recent changes (7 days):**
-- `c55888a chore: bootstrap LLM-OVERVIEW files 2026-05-10`
-- `2632e8c Merge pull request #4 from Khamel83/codex/argus-atlas-integration`
-- `591bcfb feat: persist workflow status and extraction mode`
-- `a6145b7 feat: improve MCP configuration automation and client support`
-- `8488dcc chore: align API and worker health with version 1.6.0`
-- `7753300 chore: final lint cleanup across core modules`
-- `5d08410 docs: finalize generic home server descriptions in AGENTS and CLAUDE`
-- `4efc75d chore: make startup scripts fully user-neutral and relative`
-- `53da034 docs: finalize repository-wide generic sync`
-- `3e81d42 docs: use generic user and path placeholders in service templates`
-- `5af71df docs: finalize generic examples and remove specific Tailscale IPs`
-- `6c99037 docs: complete topology-aware sync for LLM guides and service templates`
-- `f5df678 docs: finalize persistence and provenance descriptions in README`
-- `20d6376 chore: align root compose config and internal version with 1.6.0`
-- `c483015 docs: remove remaining machine-specific assumptions and update roadmap`
-- `ae8dda0 test: add comprehensive hardening tests for residential worker`
-- `541a6cc security: harden residential service against cookie leakage and timing attacks`
-- `7493f57 chore: bump version to 1.6.0 and update changelog`
-- `2cebf1a fix: complete centralized config for Jina and Firecrawl`
-- `75f8f59 docs: finalize topology-aware instructions and SQLite defaults`
+- **`argus/broker/`:** Topology-aware search broker, routing engine, tier capping, budget management, Reciprocal Rank Fusion (RRF) ranking with per-provider score attribution, and circuit breakers. Houses pure synchronous evidence fusion (`fusion.py`) enforcing pinned Public Suffix List rules (`tld==0.13.2`), strict freshness validation, typed temporal claims, and hard batch ceilings (14 batches, 50 observations/provider, 700 total). Propagates readiness attempt identities to provider batches (`ProviderExecutor`).
+- **`argus/providers/`:** Normalized provider adapters for 14 search engines with egress/machine metadata injection and credential-version validation. Leaks no vendor-specific shapes outside the package.
+- **`argus/extraction/`:** 12-step extraction fallback chain, completeness assessment heuristics (`completeness.py`), Adaptive Domain Memory, and S3 extraction outcome finalization (`outcomes.py`, `composition.py`) enforcing immutable plan/receipt validation, hard step/link bounds (16 steps, 200 links), and privacy-safe rejection mapping (#57).
+- **`argus/api/`:** FastAPI web service providing legacy endpoints, pre-execution transport security guards (Host/Origin verification, bounded JSON bodies, narrow CORS), authenticated status endpoints, and `/api/v2/*` accepted operations.
+- **`argus/mcp/`:** Model Context Protocol server exposing retrieval and extraction tools to AI clients (Claude Code, Codex, OpenCode, Cursor). Functions in production as a stateless authenticated HTTP proxy.
+- **`argus/cli/`:** Click-based command-line interface for querying, extraction, workflow execution, diagnostics (`doctor`, `health`, `budgets`, `mcp check`), and corpus data management.
+- **`argus/persistence/`:** Storage implementations supporting SQLite for development and PostgreSQL for production search ledgers, accepted retrieval facts, and migration execution.
+- **`argus/recovery/`:** Normalized schema contracts (`argus_schema_0007.json`, `argus_schema_0009.json`) and validators ensuring database restores and migrations match exact column, constraint, index, and SHA-256 definitions.
+- **Dashboard UI (`/dashboard`):** Terminal-dense, borders-only interface on a cool `gray-950` palette without box shadows, featuring provider budget burn, machine attribution, and an "Attempted" provider activity view that filters out skipped calls.
 
-## Architecture
-- Stack marker: Python package/CLI
-- Stack marker: Docker Compose service
-- Stack marker: systemd service
-- Top-level entry: `AGENTS.md`
-- Top-level entry: `argus/`
-- Top-level entry: `argus.service`
-- Top-level entry: `argus_search.egg-info/`
-- Top-level entry: `CHANGELOG.md`
-- Top-level entry: `CLAUDE.md`
-- Top-level entry: `CODE_OF_CONDUCT.md`
-- Top-level entry: `CONTRIBUTING.md`
+## Canonical entry points
 
-## Key Commands
-- `python3 -m pytest  # run tests if configured`
-- `python3 -m pip install -e .  # editable install`
-- `docker compose up -d  # start compose service from the relevant service directory`
-- `git status --short`
-- `git log --oneline -5`
-
-## Dependencies
-- **Runs on:** Not declared in local repo evidence.
-- **Calls out to:** See repo docs and config files.
-- **Called by:** Not declared in local repo evidence.
-- **Env vars required:** `ARGUS_ALLOW_MCP`, `ARGUS_ALLOW_WEB_UI`, `ARGUS_BIND_HOST`, `ARGUS_BRAVE_API_KEY`, `ARGUS_BRAVE_ENABLED`, `ARGUS_BRAVE_MONTHLY_BUDGET_USD`, `ARGUS_BRAVE_TIMEOUT_SECONDS`, `ARGUS_BUDGET_DB_PATH`, `ARGUS_CACHE_TTL_HOURS`, `ARGUS_DB_URL`, `ARGUS_DEFAULT_MAX_RESULTS`, `ARGUS_DISABLE_PROVIDER_AFTER_FAILURES`, `ARGUS_ENV`, `ARGUS_EXA_API_KEY`, `ARGUS_EXA_ENABLED`, `ARGUS_EXA_MONTHLY_BUDGET_USD`, `ARGUS_EXA_TIMEOUT_SECONDS`, `ARGUS_EXTRACTION_CACHE_TTL_HOURS`, `ARGUS_EXTRACTION_DOMAIN_RATE_LIMIT`, `ARGUS_EXTRACTION_DOMAIN_WINDOW_SECONDS`, `ARGUS_EXTRACTION_TIMEOUT_SECONDS`, `ARGUS_GITHUB_API_KEY`, `ARGUS_GITHUB_ENABLED`, `ARGUS_GITHUB_TIMEOUT_SECONDS`, `ARGUS_HOST`, `ARGUS_LINKUP_API_KEY`, `ARGUS_LINKUP_ENABLED`, `ARGUS_LINKUP_MONTHLY_BUDGET_USD`, `ARGUS_LINKUP_TIMEOUT_SECONDS`, `ARGUS_LOG_FULL_RESULTS`, `ARGUS_LOG_LEVEL`, `ARGUS_LOG_PROVIDER_PAYLOADS`, `ARGUS_PARALLEL_API_KEY`, `ARGUS_PARALLEL_ENABLED`, `ARGUS_PARALLEL_MONTHLY_BUDGET_USD`, `ARGUS_PARALLEL_TIMEOUT_SECONDS`, `ARGUS_PORT`, `ARGUS_PROVIDER_COOLDOWN_MINUTES`, `ARGUS_RATE_LIMIT`, `ARGUS_RATE_LIMIT_WINDOW`, `ARGUS_RESIDENTIAL_ENDPOINTS`, `ARGUS_SEARCHAPI_API_KEY`, `ARGUS_SEARCHAPI_ENABLED`, `ARGUS_SEARCHAPI_MONTHLY_BUDGET_USD`, `ARGUS_SEARXNG_BASE_URL`, `ARGUS_SEARXNG_ENABLED`, `ARGUS_SEARXNG_TIMEOUT_SECONDS`, `ARGUS_SERPER_API_KEY`, `ARGUS_SERPER_ENABLED`, `ARGUS_SERPER_MONTHLY_BUDGET_USD`, `ARGUS_SERPER_TIMEOUT_SECONDS`, `ARGUS_TAVILY_API_KEY`, `ARGUS_TAVILY_ENABLED`, `ARGUS_TAVILY_MONTHLY_BUDGET_USD`, `ARGUS_TAVILY_TIMEOUT_SECONDS`, `ARGUS_VALYU_API_KEY`, `ARGUS_VALYU_ENABLED`, `ARGUS_VALYU_MONTHLY_BUDGET_USD`, `ARGUS_VALYU_TIMEOUT_SECONDS`, `ARGUS_WOLFRAM_API_KEY`, `ARGUS_WOLFRAM_ENABLED`, `ARGUS_WOLFRAM_MONTHLY_BUDGET_USD`, `ARGUS_WOLFRAM_TIMEOUT_SECONDS`, `ARGUS_YAHOO_ENABLED`, `ARGUS_YAHOO_TIMEOUT_SECONDS`, `ARGUS_YOU_API_KEY`, `ARGUS_YOU_ENABLED`, `ARGUS_YOU_MONTHLY_BUDGET_USD`
-
-## Critical Rules
-- Preserve repo-local instructions in `AGENTS.md`, `CLAUDE.md`, or README when present.
-- Do not infer behavior from the repository name alone; verify against local docs and source.
-
-## Gotchas
-- Generated from local evidence only: git history, top-level structure, README/CLAUDE/AGENTS/docs, and env examples.
+- **HTTP API:**
+  - `POST /api/search` — Search retrieval accepting query, mode (`discovery`, `research`, `recovery`, `grounding`), `free_only`, `session_id`, and `caller`.
+  - `POST /api/extract` — URL extraction returning cleaned markdown/text, author, date, and provenance metadata.
+  - `POST /api/assess-content` — Lightweight text completeness evaluation without fetching.
+  - `/api/v2/*` — Canonical accepted operation outcome envelopes, capability negotiation, and principal-bound retrieval sessions.
+  - `GET /dashboard` — Operational web UI for provider budgets, health, query volume, and machine usage.
+- **Command-Line Interface (`argus`):**
+  - `argus search -q "<query>" [--mode <mode>] [--free] [--session <id>]` — Run search queries from the shell.
+  - `argus extract -u "<url>"` — Extract readable content from a URL.
+  - `argus recover-article -u "<url>" -t "<title>"` — Recover dead or moved pages.
+  - `argus capture-site -u "<url>"` — Capture and summarize key site pages.
+  - `argus build-research-pack -t "<topic>" [--official-url "<url>"]` — Build combined docs-and-research packs.
+  - `argus serve` — Start the HTTP API service.
+  - `argus doctor` / `argus health` / `argus budgets` / `argus mcp check` — Run diagnostic and connectivity checks.
+  - `argus paths` — Display resolved runtime data paths.
+- **Model Context Protocol (`argus mcp serve`):**
+  - Exposes `search_web`, `extract_content`, `recover_url`, `expand_links`, `build_research_pack`, and `read_pack_file`.
+- **Python SDK:**
+  - Direct import of `SearchBroker`, `ArgusConfig`, and extraction components (referenced in `examples/basic_search.py`, `examples/extract_and_recover.py`, and `examples/research_pack.py`).
+- **Test & Contract Verification:**
+  - `uv run pytest tests/ -v --tb=short` — Standard test suite run (Python 3.12 pinned development baseline).
+  - `uv run pytest tests/test_accepted_operations.py -k production_evidence_validator -q` — Canonical invariant replay across accepted retrieval and extraction scenarios.
+<!-- janitor:end:overview -->
