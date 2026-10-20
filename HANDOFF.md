@@ -1,3 +1,24 @@
+## Shared PostgreSQL snapshot consistency — October 20 UTC
+
+PR [209](https://github.com/Khamel83/argus/pull/209) merged as
+`175a7a39aefdc43e3c08a1885974f571bef0cccd` after trusted review
+`5580007693` and required CI run `39357846393`. The native PostgreSQL ledger
+completed 323 tests, including the concurrent-writer snapshot proof. Manifest v2
+uses one exported read-only repeatable-read snapshot for each database's dump
+and inventory, with per-database tenant, method and archive-SHA provenance.
+Atlas and Argus remain independently captured; no cross-database atomicity is
+claimed. Existing v1 sets remain immutable and unproven.
+
+The exact merged source is sealed and import-validated in the Homelab immutable
+backup-tool capsule. This is source/transport evidence only. The application
+release remains unchanged, the fixed backup wrapper and cron entry are not
+installed, and no v2 backup or bounded restore has been accepted. The next
+step is one complete v2 backup, then a matching isolated restore with cleanup
+and downstream readback. Preserve the prior v1 mismatch evidence.
+
+See [the dated evidence note](docs/evidence/2026-10-20-argus-backup-snapshot-acceptance.md)
+for the source, capsule and remaining runtime gate.
+
 ## Isolated restore source ready — October 19 UTC
 
 Branch `fix/isolated-restore-migration-20261019` starts at fresh main

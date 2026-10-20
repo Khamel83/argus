@@ -1,22 +1,28 @@
 ## Shared PostgreSQL snapshot contract — October 20 UTC
 
-The installed bounded restore verifier exposed a real source-backup race: the
-legacy writer created each dump and collected its manifest inventory later
-from live PostgreSQL. A concurrent committed write could therefore make the
-manifest describe data absent from the dump. Existing v1 backup sets remain
-readable and immutable, but their snapshot consistency is unproven.
+The bounded restore verifier exposed a real source-backup race: the legacy
+writer created each dump and collected its manifest inventory later from live
+PostgreSQL. A concurrent committed write could therefore make the manifest
+describe data absent from the dump. Existing v1 backup sets remain readable and
+immutable, but their snapshot consistency is unproven.
 
-Branch `fix/consistent-postgres-backup-snapshots-20261020` starts from fetched
-main `bdd5284e7f0033ea8cc1cebe3465c3e2e9f3d9e9`. Manifest v2 requires a
-bounded sidecar for each database. The producer exports one read-only,
-repeatable-read PostgreSQL snapshot, imports it into both `pg_dump` and the
-inventory collector, and persists only tenant, method, archive SHA, table
-counts and schema hash. Atlas and Argus are captured independently; this is no
-cross-database atomicity claim. Local focused tests pass (`103 passed, 22
-skipped`) and the full non-PostgreSQL suite passes (`3053 passed, 49 skipped`).
-The real concurrent-writer test is wired into native PostgreSQL CI and remains
-pending, as do exact-head review, immutable runtime-tool adoption, a natural v2
-backup and a successful isolated restore. No runtime or stored backup changed.
+PR [209](https://github.com/Khamel83/argus/pull/209) merged as
+`175a7a39aefdc43e3c08a1885974f571bef0cccd` after trusted review
+`5580007693` and required CI run `39357846393`. The native PostgreSQL ledger
+completed 323 tests, including the concurrent-writer proof. Manifest v2 uses a
+bounded sidecar for each database: the producer exports one read-only,
+repeatable-read PostgreSQL snapshot and imports it into both `pg_dump` and the
+inventory collector. It records only tenant, method, archive SHA, table counts
+and schema hash. Atlas and Argus are captured independently; this is not a
+cross-database atomicity claim.
+
+The exact merged source is sealed in the Homelab's immutable backup-tool
+capsule and its source/import checks passed. This is source and transport
+evidence. The application image remains on the prior release, the fixed backup
+wrapper and cron entry are not installed, and no v2 backup or isolated restore
+has yet been accepted. Legacy v1 manifests are never rewritten or blessed.
+The next gate is one complete v2 backup followed by a bounded isolated restore;
+the October 20 01:45 UTC v1 backup cannot satisfy that proof.
 
 ## Public share extraction / issue159 — October17 UTC
 

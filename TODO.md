@@ -7,10 +7,16 @@
   dump and its source inventory use the same PostgreSQL snapshot and bind the
   tenant, method and exact archive SHA. Legacy v1 sets remain readable but are
   explicitly unproven; old manifests are never rewritten.
-- [ ] Require exact-head review and native PostgreSQL CI for the concurrent
-  writer proof, then adopt the reviewed source through the separately guarded
-  immutable backup-tool capsule. No runtime, cron or backup-set change is
-  claimed by this source branch.
+- [x] Require exact-head review and native PostgreSQL CI for the concurrent
+  writer proof. PR [209](https://github.com/Khamel83/argus/pull/209) merged as
+  `175a7a39aefdc43e3c08a1885974f571bef0cccd`; trusted review
+  `5580007693` and required CI run `39357846393` passed. The native PostgreSQL
+  ledger completed 323 tests, including the concurrent-writer snapshot test.
+- [x] Adopt the reviewed source through the separately guarded immutable
+  backup-tool capsule. The exact `175a7a39` source is sealed with 225 files and
+  its manifest in the Homelab runtime. This proves source transport and import
+  validation only; it does not change the application image, cron, or backup
+  set.
 - [ ] Accept the first natural v2 backup and bounded isolated restore before
   treating backup consistency or recovery as proven. The October 20 01:45 UTC
   v1 backup remains immutable and cannot satisfy the v2 snapshot proof.
