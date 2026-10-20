@@ -14,12 +14,26 @@
   ledger completed 323 tests, including the concurrent-writer snapshot test.
 - [x] Adopt the reviewed source through the separately guarded immutable
   backup-tool capsule. The exact `175a7a39` source is sealed with 225 files and
-  its manifest in the Homelab runtime. This proves source transport and import
-  validation only; it does not change the application image, cron, or backup
-  set.
-- [ ] Accept the first natural v2 backup and bounded isolated restore before
-  treating backup consistency or recovery as proven. The October 20 01:45 UTC
-  v1 backup remains immutable and cannot satisfy the v2 snapshot proof.
+  its manifest in the Homelab runtime. The fixed Infra wrapper from merge
+  `13c7f97` is installed and the protected 01:45 cron row remains unchanged.
+- [x] Complete the first fixed producer run. The bounded manual run completed
+  02:30:52–02:34:20 UTC, published schema-2 set `20261020T023056Z`, and bound
+  both tenants to their exported-snapshot provenance. This was a functional
+  run, not a natural recurrence.
+- [x] Publish and validate the restore-reader v2 projection repair. PR
+  [211](https://github.com/Khamel83/argus/pull/211) merged as
+  `e7ee75a9193615beb12137467aa9b4104164fdb0`; trusted review `5580171742`,
+  required CI `39360416459`, and the native 323-test ledger passed. The repair
+  strips only the known, already-validated `snapshot_provenance` metadata key;
+  unknown fields and count/schema/constraint drift remain rejected.
+- [ ] Complete the matching bounded isolated restore and downstream readback.
+  The first v2 attempt failed at 02:36:52 UTC on the reader projection bug;
+  cleanup completed and canonical state stayed unchanged. The second attempt
+  failed at 02:52:27 UTC after the independent observer matched both database
+  table sets, row counts and constraints; Argus schema matched, but Atlas had a
+  schema-fingerprint mismatch. The mismatch is under bounded schema-only
+  diagnosis; no bad-backup or sole-cause claim is made. The October 20 01:45
+  UTC v1 backup remains immutable and cannot satisfy this proof.
 
 ## Public share extraction / issue159
 

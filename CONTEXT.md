@@ -16,13 +16,26 @@ inventory collector. It records only tenant, method, archive SHA, table counts
 and schema hash. Atlas and Argus are captured independently; this is not a
 cross-database atomicity claim.
 
-The exact merged source is sealed in the Homelab's immutable backup-tool
-capsule and its source/import checks passed. This is source and transport
-evidence. The application image remains on the prior release, the fixed backup
-wrapper and cron entry are not installed, and no v2 backup or isolated restore
-has yet been accepted. Legacy v1 manifests are never rewritten or blessed.
-The next gate is one complete v2 backup followed by a bounded isolated restore;
-the October 20 01:45 UTC v1 backup cannot satisfy that proof.
+The exact `175a7a39` source is sealed and import-validated in the private
+backup-tool capsule. The fixed Infra wrapper from merge `13c7f97` is installed,
+and the protected 01:45 cron row preserves its schedule, job identity and log
+path. A bounded manual producer run completed 02:30:52–02:34:20 UTC in 208
+seconds and published schema-2 set `20261020T023056Z`; both tenants carry
+exported-snapshot provenance bound to their dump hashes. This proves the
+producer path for that run, not a natural recurrence.
+
+The first strict restore of that set failed at 02:36:52 UTC because the reader
+compared the already-validated `snapshot_provenance` metadata as restored
+database inventory; cleanup completed and canonical state stayed unchanged. PR
+[211](https://github.com/Khamel83/argus/pull/211) merged as
+`e7ee75a9193615beb12137467aa9b4104164fdb0` after trusted review
+`5580171742` and required CI run `39360416459`; its native ledger completed 323
+tests with the full v2 entry. The second restore attempt failed at 02:52:27 UTC
+with canonical state unchanged. An independent observer matched both database
+table sets, row counts and constraints; Argus's schema fingerprint matched, but
+Atlas had a schema-fingerprint mismatch. This is under bounded schema-only
+diagnosis; no bad-backup or sole-cause claim is made. No application cutover is
+claimed, and legacy v1 manifests remain immutable and unproven.
 
 ## Public share extraction / issue159 — October17 UTC
 
@@ -273,9 +286,16 @@ development only; Mac launchd, OCI, Maya, and the host residential worker are
 retired and are not fallbacks. See the
 [production operations guide](docs/operations.md); ADR 0001 is superseded.
 <!-- janitor:begin:recent -->
-- Source commit `175a7a39aefdc43e3c08a1885974f571bef0cccd` merged PR #209: Keep PostgreSQL backup dumps and inventories on the same snapshot.
-- Manifest v2 snapshot consistency work addresses the source-backup race where legacy dumps and live inventories could diverge; concurrent-writer proof, exact-head review, tool adoption, natural v2 backup, and isolated restore remain open.
-- PR #201 merged as `927f3f7340271157ad0318969199289f1f9b82b2` for public chat share extraction (issue #159); guarded runtime release and canary acceptance remain pending.
+- e7ee75a9193615beb12137467aa9b4104164fdb0 fix: compare v2 restore inventory projection (#211)
+- 175a7a39aefdc43e3c08a1885974f571bef0cccd Keep PostgreSQL backup dumps and inventories on the same snapshot (#209)
+- add4441f10e06daf0f043b629e9af9d66c588171 fix: verify real migrations only in owned isolated restores (#207)
+- 9f1e52185a283a67f9a4604786ac25db808c89f6 g2k: issue #204 (#205)
+- bd57b09c16914f3718a3fd31961c4708feafeae7 docs: record share extraction source acceptance (#202)
+- 927f3f7340271157ad0318969199289f1f9b82b2 fix: route public chat shares through guarded rendered extraction (#201)
+- 82daea1ff9dd352c0edd3aea60980d1fed4ca6c2 Record verified mise adoption and scoped issue acceptance (#199)
+- c1016bf37eed7dc8f81943f613dd90c51585fb71 Recover the Argus mise development environment (#198)
+- 3b16f42bef38d0fe2c8076fe49401ea2cf0a0f97 docs: tick TODO lines finished by merged work (#196)
+- e5380c7f03d577f4bda3e081c1d69d4c30a2d5d3 ci: cancel superseded pull request runs (#195)
 <!-- janitor:end:recent -->
 ## Publisher source checkpoint — October 10, 2026
 

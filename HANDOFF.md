@@ -1,4 +1,4 @@
-## Shared PostgreSQL snapshot consistency — October 20 UTC
+## Shared PostgreSQL snapshot and restore acceptance — October 20 UTC
 
 PR [209](https://github.com/Khamel83/argus/pull/209) merged as
 `175a7a39aefdc43e3c08a1885974f571bef0cccd` after trusted review
@@ -9,15 +9,28 @@ and inventory, with per-database tenant, method and archive-SHA provenance.
 Atlas and Argus remain independently captured; no cross-database atomicity is
 claimed. Existing v1 sets remain immutable and unproven.
 
-The exact merged source is sealed and import-validated in the Homelab immutable
-backup-tool capsule. This is source/transport evidence only. The application
-release remains unchanged, the fixed backup wrapper and cron entry are not
-installed, and no v2 backup or bounded restore has been accepted. The next
-step is one complete v2 backup, then a matching isolated restore with cleanup
-and downstream readback. Preserve the prior v1 mismatch evidence.
+The exact `175a7a39` source is sealed and import-validated in the private
+backup-tool capsule. The fixed Infra wrapper from merge `13c7f97` is installed,
+and the exact one-row cron CAS preserved the 01:45 schedule, job identity and
+log path. A bounded manual producer run completed 02:30:52–02:34:20 UTC in 208
+seconds, published schema-2 set `20261020T023056Z`, and bound both tenants to
+their exported-snapshot provenance. This is a manual functional run, not a
+natural recurrence.
+
+The first strict restore of that set failed at 02:36:52 UTC because the reader
+compared the already-validated `snapshot_provenance` metadata as restored
+database inventory; cleanup completed and the canonical record stayed
+unchanged. PR [211](https://github.com/Khamel83/argus/pull/211) merged as
+`e7ee75a9193615beb12137467aa9b4104164fdb0` after trusted review
+`5580171742` and required CI run `39360416459`; its native ledger completed 323
+tests with the full v2 entry. The second restore attempt failed at 02:52:27 UTC
+with canonical state unchanged. An independent observer matched both database
+table sets, row counts and constraints; Argus's schema matched, but Atlas had a
+schema-fingerprint mismatch. This is under bounded schema-only diagnosis, with
+no bad-backup or sole-cause claim. No application cutover is claimed.
 
 See [the dated evidence note](docs/evidence/2026-10-20-argus-backup-snapshot-acceptance.md)
-for the source, capsule and remaining runtime gate.
+for the source, producer receipt, failed first restore and remaining gate.
 
 ## Isolated restore source ready — October 19 UTC
 
