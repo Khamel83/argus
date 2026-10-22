@@ -1,20 +1,31 @@
-## Legacy worker authentication — October 21, 2026
+## Legacy worker security patch released — October 22, 2026
 
-Confirmed against fetched main `62d0d2243ac9e8315fd955135058c40d3d9adf65`:
-missing `ARGUS_EGRESS_SHARED_SECRET` bypassed authentication. Source now requires
-explicit `ARGUS_ENV=development` and a nonblank secret at startup, validates
-bearer authentication before every dispatch, and defaults the CLI bind to
-`127.0.0.1:8273`. No insecure development bypass is retained. Metadata and
-provider fixture attestations are prepared for 1.6.5. Security/setup/release docs
-and reporter credit are updated. GitHub private reporting is enabled and read back.
+[PR217](https://github.com/Khamel83/argus/pull/217) merged as
+`f0386c760bfe05127a264540e4a79b373c71c123` at 06:59:49 UTC through the normal
+trusted reviewer/Janitor path. Exact-head trusted PASS review5610327986 and
+[all eight native CI checks](https://github.com/Khamel83/argus/actions/runs/39737027592)
+passed. Native GitHub readback verified the merge actor and identical full trees
+for reviewed `ff659cb` and merged main (`a1140108edd931d439cb0c7cbb8848279346d4e8`).
 
-Focused worker/authority checks: 72 passed. Release contract and exact generated
-fixture check passed. Wheel/sdist build and metadata checks pass; an isolated installed wheel blocks
-the report PoC. Final full suite: 3066 passed, 49 skipped, four existing warnings; native
-CI, trusted review, normal merge, package publication and installed-package
-readback remain required. No operated deployment or reporter message is claimed.
-The production authority is separate from this legacy development-only worker.
-Source proposal: https://github.com/Khamel83/argus/pull/217.
+[Release v1.6.5](https://github.com/Khamel83/argus/releases/tag/v1.6.5) targets
+that exact merged source. [Publish39737816197](https://github.com/Khamel83/argus/actions/runs/39737816197)
+passed both PyPI and MCP Registry jobs. PyPI metadata lists the 1.6.5 wheel and
+sdist. An isolated installation from PyPI outside the repository verified
+version/site-packages identity, the reported PoC raises401, missing-secret
+startup is rejected, unauthenticated `/exec` returns401 and authenticated paid
+provider execution remains403. No provider was constructed or called.
+Local suite:3066 passed/49 skipped; wheel/sdist metadata and release contracts pass.
+
+GitHub private vulnerability reporting is enabled with independent readback.
+The reporter acknowledgment was sent in the original email thread and its SENT
+status independently read back. It confirms the published fix, links release
+credit and asks about preferred wording/disclosure timing. His reply remains
+external coordination, not a gate on the published patch.
+
+This closes the package security repair and publication. No claim is made about
+an operated production rollout or live provider retrieval. The legacy worker is
+development-only; production HTTP execution remains a separate authority.
+See [dated evidence](docs/evidence/2026-10-21-worker-authentication.md).
 
 ## Shared PostgreSQL snapshot contract — October 20 UTC
 
@@ -329,15 +340,10 @@ development only; Mac launchd, OCI, Maya, and the host residential worker are
 retired and are not fallbacks. See the
 [production operations guide](docs/operations.md); ADR 0001 is superseded.
 <!-- janitor:begin:recent -->
-- **Source `1a02b5cf7e6f53f17f667fb9de90b2d726ab4cb5`** (docs: record accepted v2 backup and restore, #215) is the latest remote commit. It records the accepted manifest v2 backup and restore evidence.
-- **Snapshot-consistent backups:** PR #209 merged as `175a7a39aefdc43e3c08a1885974f571bef0cccd`. Each dump and its inventory now share one exported PostgreSQL snapshot per database. Atlas and Argus are captured independently, so this makes no cross-database atomicity claim. Legacy v1 manifests stay immutable and their consistency is unproven.
-- **Restore-reader fixes:** PR #211 merged as `e7ee75a9193615beb12137467aa9b4104164fdb0`. It fixes the v2 projection comparison. PR #213 merged as `66365a661abcfa6ccb4a10dfe5e4b251eaf339ff`. It canonicalizes the inventory function ordering.
-- **Bounded manual acceptance:** The ordinary-user producer run published schema-2 set `20261020T032858Z`, with manifest `e69d7b6dfb15c75e40ce53dc0109e992dc9d6cd2fd28cd024e62ebab9dacae02`. The strict isolated restore at 03:34:47 UTC passed integrity, row counts, schema, the Argus read path and migration compatibility. The canonical restore record SHA is `4bc1adb82b19ebcbf11d932b0f3ea4b4264471b1fbbdb2805c3e4580a8f6a5d1`. This is not a natural 01:45 recurrence. The flags `metadata_registry_complete`, `schema_contract_clean`, `forward_compatible` and `rollback_path_human_approved` remain false. No application cutover occurred.
-- **Earlier failures retained:** The root-run preflight failure and the first two restore failures remain historical evidence. Canonical state was unchanged.
-- **Public share extraction (#159):** Source PR #201 merged as `927f3f7340271157ad0318969199289f1f9b82b2`. The guarded operated release and the real Gemini/ChatGPT canaries remain open. Claude acceptance is unknown.
-- **Development environment:** PR #198 merged as `c1016bf37eed7dc8f81943f613dd90c51585fb71`. Issues #177 and #179 are closed.
-- **CI cancellation:** PR #195 merged as `e5380c7f03d577f4bda3e081c1d69d4c30a2d5d3`. It coalesces superseded pull-request runs only, and no runtime change is claimed.
-- **Tavily observer (H26):** PR #173 merged as `bf58a770a74e58fa07f0d9104fc9e91301b96453`. The guarded release, the opt-in and a natural redacted receipt remain unproven. Production source was last recorded as `e8f36cf`.
+- **Legacy worker authentication fix — October 21, 2026:** Source commit `f0386c760bfe05127a264540e4a79b373c71c123` records the fail-closed authentication repair. Startup now requires explicit `ARGUS_ENV=development` and a nonblank `ARGUS_EGRESS_SHARED_SECRET`; bearer authentication is validated before dispatch and the CLI defaults to `127.0.0.1:8273`. Focused checks reported 72 passes, with the full suite at 3066 passed and 49 skipped. Package publication, installed-package readback, deployment, and reporter acknowledgment remain unverified.
+- **PostgreSQL snapshot and restore acceptance — October 20, 2026:** Manifest v2 and per-database exported-snapshot capture were merged in `175a7a39aefdc43e3c08a1885974f571bef0cccd`, with the restore projection and inventory-ordering repairs in `e7ee75a9193615beb12137467aa9b4104164fdb0` and `66365a661abcfa6ccb4a10dfe5e4b251eaf339ff`. A matching bounded producer run and strict isolated restore passed integrity, row-count, schema, Argus-read-path, and migration checks. These are manual acceptance results, not a natural scheduled recurrence; application cutover did not occur, legacy v1 snapshot consistency remains unproven, and the named completion flags remain false.
+- **Public share extraction source acceptance — October 17, 2026:** Commit `927f3f7340271157ad0318969199289f1f9b82b2` records the guarded rendered-content extraction source for issue 159. The source removed the proposed admission exception and added delayed-navigation and offline Chromium regressions; source and full-suite checks passed. Guarded runtime release, real Gemini/ChatGPT canaries, and Claude real-share acceptance remain open.
+- **Development environment acceptance — October 17, 2026:** Commit `c1016bf37eed7dc8f81943f613dd90c51585fb71` records the mise/uv environment adoption accepted through PR 198. The Python 3.11, 3.12, and 3.13 native lanes passed, and issues 177 and 179 were independently read back as completed. No application service, provider grant, or runtime manager changed.
 <!-- janitor:end:recent -->
 ## Publisher source checkpoint — October 10, 2026
 
