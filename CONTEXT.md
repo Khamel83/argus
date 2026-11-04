@@ -1,3 +1,20 @@
+## Argus admission retry refused — November 4, 2026, 23:53 UTC
+
+Owner-requested retry `argus-admit-061f5c2-retry2.service` ran 23:48:52–23:53:53
+UTC and exited 2 (`wait_expired`) after five minutes of `load_per_cpu_pressure`.
+No comparison containers started and no admission was written. Independent
+readback found zero scorecard containers and both existing Argus containers
+healthy on older source `bf58a770` / image `867e6a23`. No deployment or retry
+is running. Candidate remains exact merged source `061f5c2` / image `73f5ff35`.
+
+Supporting configuration PR1839 merged as `591cbf00` with both native checks
+passed. G2KPR907 was still open with trusted PASS and native CI queued at start;
+no gateway activation or provider/doctor/workflow acceptance is claimed.
+Next safe step: establish CPU headroom under the existing3.4 load threshold
+before a fresh bounded admission; preserve source, image and all release gates.
+Do not repeat a five-minute capacity wait without changed headroom evidence.
+All worktrees and prior failed/canceled evidence are retained.
+
 ## PR239 deployment and gateway activation — November 4, 2026
 
 Owner resumed deployment after cloud PR239 merged as `061f5c2`. Merge CI passed;
