@@ -1,3 +1,32 @@
+## PR239 rollout blocked at admission — November 4, 2026
+
+Owner resumed after PR239 merged at `061f5c2788b27b44dffcbba72df174a0c3f68358`.
+Native merge CI41924826268 passed. Image workflow41924826487 built candidate
+`sha256:73f5ff35759e92d83140eb09fa971a3a967fad5ae6d9bad50b2730b737f02908`
+with receipt SHA256 `d1a96d1cec4525325249adad8331271674d8cc4c620cc5cc64551dde1d0f9d7b`,
+but promotion refused missing exact-image admission. Host unit
+`argus-admit-061f5c2.service` ran the installed scorecard procedure 22:28:54–
+22:33:55 UTC and exited 2 (`wait_expired`) at the existing CPU-load gate.
+No comparison containers started, no admission was written, and no retry is running. Prior canceled/failed
+attempts remain distinct evidence. Production remains healthy on `bf58a770`.
+
+Prepared infrastructure: https://github.com/Khamel83/g2k/pull/907 (Argus workload)
+and https://github.com/Khamel83/infra/pull/1839 (authority-only encrypted gateway
+projection). Both received trusted exact-head PASS; native CI/merge/adoption
+remain required. Local tests: 65 g2k / 72 Infra passed (7 projection plus 65 adjacent contracts). Token staged on OCI; no
+endpoint restart or Argus runtime configuration mutation yet. Preserve existing
+primary edits and all other active work. Retain the reused Argus deployment
+worktrees plus G2K `.worktrees/argus-workload` and Infra `.worktrees/argus-gateway`
+until source, receipts and runtime acceptance are durable.
+
+Next: recheck host CPU headroom before one fresh bounded admission attempt;
+do not raise/bypass its existing threshold. Observe native PR gates. Merge/adopt only accepted source,
+render encrypted gateway configuration through the normal operator path, then
+retry only the existing failed promotion job. Verify all rollback/recovery/soak
+gates, authenticated workflow, doctor and the requested JSON search. A plain
+extractive fallback does not prove gateway use. No provider or gateway success
+is currently claimed. Private local checkpoints: `.artifacts/2026-11-04-pr239/`.
+
 ## Glama catalog startup repaired — October 22, 2026
 
 The failure email referred to a successful install followed by MCP startup

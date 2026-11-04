@@ -1,3 +1,21 @@
+## PR239 deployment and gateway activation — November 4, 2026
+
+Owner resumed deployment after cloud PR239 merged as `061f5c2`. Merge CI passed;
+image workflow41924826487 built candidate digest `73f5ff35`, but promotion refused
+missing exact-image scorecard admission. Live production remains older `bf58a770` /
+`867e6a23`, with API/MCP healthy. Source was fast-forwarded in the existing
+local and host `.worktrees/deploy-latest`; previous checkpoints remain archived.
+
+Existing infrastructure did not register an Argus workload or pass gateway
+settings into Compose. G2KPR907 registers Argus in the unchanged background class;
+InfraPR1839 adds an encrypted argus-gateway vault and projects optional settings
+only into HTTP authority. Default remains auto/grounded. Distinct token generated
+on OCI under its runtime lock; only encrypted ciphertext was exported. Trusted
+reviews pass; native CI, merge and runtime adoption remain pending. Admission attempt exited 2 (`wait_expired`) at 22:33:55 UTC after five
+minutes above the existing CPU-load threshold. No comparison containers started
+and no admission was written. No paid provider call, live gateway request,
+Argus configuration mutation or cutover occurred. No retry is running.
+
 ## Glama catalog startup repaired — October 22, 2026
 
 The failure email referred to a successful install followed by MCP startup

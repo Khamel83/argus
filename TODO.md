@@ -1,3 +1,20 @@
+## PR239 deployment and gateway activation — November 4, 2026
+
+- [x] Verify PR239 merged as `061f5c2788b27b44dffcbba72df174a0c3f68358`,
+  download source, and confirm merge CI41924826268 passes.
+- [x] Prepare missing g2k workload registration and encrypted Compose projection:
+  https://github.com/Khamel83/g2k/pull/907 and https://github.com/Khamel83/infra/pull/1839.
+  Trusted exact-head reviews pass; native private CI/merge/adoption remain pending.
+  65 g2k authentication/routing tests and 7 Infra projection tests pass locally.
+- [ ] Complete current exact-image admission, guarded rollout and gateway activation.
+  Image workflow41924826487 built digest `73f5ff35` but refused missing admission.
+  Admission unit `argus-admit-061f5c2` ran 22:28:54–22:33:55 UTC and
+  exited 2 (`wait_expired`) after CPU-pressure deferral. No admission or containers
+  were produced; no retry is running. Existing production remains unchanged.
+- [ ] After verified rollout run `argus doctor`, the requested JSON discovery search,
+  and one bounded search-and-summarize workflow. Record provider outcomes and actual
+  gateway use separately; successful fallback is not gateway acceptance.
+
 ## Glama catalog startup follow-up — October 22, 2026
 
 - [x] Reproduce the reported catalog startup failure, correct the saved adapter
