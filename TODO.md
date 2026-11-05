@@ -1,35 +1,14 @@
-## Current Argus rollout — November 5 UTC
+## Argus gateway rollout — November 5 UTC
 
-PR241 merged0e3821ed after exact-head trustedPASS and all8native CI checks.
-Post-merge CI41987706565 passed. Local full suite3129passed/49skipped;
-73focused tests include real accepted composition, report/manifest publication,
-disk reload and artifact read. Image355468da and release receipte767dd33 were
-built by41987706504; its successful build is retained, only waiting automatic
-promotion was canceled to preserve the active rollout/clean compiler handoff.
+- [x] Merge PR239 and deploy its gateway configuration and distinct workload token.
+- [x] Repair release admission, freshness projection and stale code mounts through reviewed changes.
+- [x] Fix receipt binding in [PR240](https://github.com/Khamel83/argus/pull/240) and metadata finalization in [PR241](https://github.com/Khamel83/argus/pull/241).
+- [x] Verify source `0e3821ed`, image `355468da`, doctor and fresh discovery: 10 results, seven successful providers.
+- [x] Complete workflow `7a7196079a9f`: one usable source, cited gateway Answer, published report/manifest, completed disk state. Gateway receipt row 707845 is successful.
+- [ ] Finish the mandatory 1,800-second soak under `argus-promote-0e3821e.service` (expected about 08:27 UTC).
+- [ ] Verify current/known-good and actual runtime identity, then rerun only newest promotion job127113451332 in run41987706504.
 
-Current runtimea335e289/imagef966565f is healthy and in its1800ssoak under
-argus-promote-a335e28.service (attempt.6MZ097.log); known-good remains061f5c2.
-Actual workflowa49653dc1c18 extracted1source and generated a cited Answer;
-OCI append-only row707713 proves successful Argus-workload inference. Saving
-then failed on immutable cache-age metadata; completion/report remains unproven.
-PR241 fixes exactly that failure. Do not treat the successful model receipt as
-workflow completion or repeat an uncertain model call to mask the failed save.
-
-New exact-image comparison argus-admit-0e3821e.service was admitted07:34:34,
-outputadmit-0e3821ed-20261105. Baselinea335e289/f966565f; candidate0e3821ed/355468da.
-Homelab's idledeploy-latest compiler was reused at exact0e3821ed; activea335
-compilerdeploy-workflow is preserved. Root admission wait is back300s; explicit
-measured CPU mode70%busy, single slot and unchanged memory/Docker gates remain.
-Gateway updater's durable scratch is adopted and its temporary drop-in removed.
-
-Next: finish both comparison attempts; wait for the active rollout's known-good
-receipt; run unchanged guarded promoter for355468da with clean deploy-latest
-source, recovery/rollback and1800ssoak. Then verify one completed workflow with
-published report and durable model receipt; run doctor/discovery on final source,
-read current+known-good/actual image and retry only newest run41987706504's
-promotion job. Never rerun superseded source promotions after newer cutover.
-Preserve failed runs e98f4e950f6a and a49653dc1c18, all preimages and private
-artifacts in.artifacts/2026-11-05-completion/. Protected primaries remain untouched.
+Readiness remains degraded: Brave skipped, DuckDuckGo failed; external browser/Maya/recovery-registry observations and spend completeness remain separate limits. Yahoo failed in the intermediate sample and succeeded on final source. No further provider/model calls are needed for this rollout.
 
 <!-- argus-rollout-checkpoint:end -->
 
