@@ -1,53 +1,22 @@
-## Argus admission diagnosis — November 5 UTC
+## Argus PR239 rollout decision — November 5 UTC
 
-Owner asked why repeated deployment retries refused. Read-only8.1-second host
-sample found4CPUs, load3.447/4.157/4.427, CPU38.4% idle and1.8% iowait,
-with no D-state processes sampled. Largest sampled process was Maya PostgreSQL
-at87.7% of one core; other services contributed. CPU PSI some avg10=51.25%
-shows scheduling contention, but this short sample does not establish the
-full sustained-load cause or justify weakening admission.
+Owner requests autonomous completion. Exact candidate is source061f5c2,
+image73f5ff35; current production remainsbf58a770/image867e6a23.
+Gateway configuration Infra1839 and G2K registration907 are merged. Normal
+G2K updater acceptedef3eb24; distinct Argus credential200/44models and invalid
+credential401 were verified. This is authentication proof, not a model answer.
+Infra1843 merged and installed corrected freshness projection; its compose
+retires four redundant code mounts, preserving host originals and rollback.
+Fresh manual backup20261105T053655Z passed. Failed original sealed comparison
+remains immutable. Corrected live comparison passed admission at06:34:06,
+completed attempt1 and is queued on attempt2. Existing production stays healthy.
 
-Installed release gate uses one-minute load / CPU count >=0.85 (absolute3.4),
-not instantaneous CPU utilization. No configuration override file is installed.
-Earlier5–7load observations explain refusals; “host at capacity” was too broad.
-API/MCP remain healthy. No new retry, configuration change, cutover or provider
-call was made. Next useful work is validate admission against measured workload
-and establish a suitable release window; repeating an unchanged wait is not repair.
-
-## Argus admission retry refused — November 4, 2026, 23:53 UTC
-
-Owner-requested retry `argus-admit-061f5c2-retry2.service` ran 23:48:52–23:53:53
-UTC and exited 2 (`wait_expired`) after five minutes of `load_per_cpu_pressure`.
-No comparison containers started and no admission was written. Independent
-readback found zero scorecard containers and both existing Argus containers
-healthy on older source `bf58a770` / image `867e6a23`. No deployment or retry
-is running. Candidate remains exact merged source `061f5c2` / image `73f5ff35`.
-
-Supporting configuration PR1839 merged as `591cbf00` with both native checks
-passed. G2KPR907 was still open with trusted PASS and native CI queued at start;
-no gateway activation or provider/doctor/workflow acceptance is claimed.
-Next safe step: establish CPU headroom under the existing3.4 load threshold
-before a fresh bounded admission; preserve source, image and all release gates.
-Do not repeat a five-minute capacity wait without changed headroom evidence.
-All worktrees and prior failed/canceled evidence are retained.
-
-## PR239 deployment and gateway activation — November 4, 2026
-
-Owner resumed deployment after cloud PR239 merged as `061f5c2`. Merge CI passed;
-image workflow41924826487 built candidate digest `73f5ff35`, but promotion refused
-missing exact-image scorecard admission. Live production remains older `bf58a770` /
-`867e6a23`, with API/MCP healthy. Source was fast-forwarded in the existing
-local and host `.worktrees/deploy-latest`; previous checkpoints remain archived.
-
-Existing infrastructure did not register an Argus workload or pass gateway
-settings into Compose. G2KPR907 registers Argus in the unchanged background class;
-InfraPR1839 adds an encrypted argus-gateway vault and projects optional settings
-only into HTTP authority. Default remains auto/grounded. Distinct token generated
-on OCI under its runtime lock; only encrypted ciphertext was exported. Trusted
-reviews pass; native CI, merge and runtime adoption remain pending. Admission attempt exited 2 (`wait_expired`) at 22:33:55 UTC after five
-minutes above the existing CPU-load threshold. No comparison containers started
-and no admission was written. No paid provider call, live gateway request,
-Argus configuration mutation or cutover occurred. No retry is running.
+Persistent load-proxy refusals led to explicit measured-mode proposal Infra1845:
+289localchecks/1skip, trusted exact-headPASS, nativeCIrunning/queued. No new
+admission mode has been installed or enabled. G2K914 makes the tested private
+runtime verification scratch durable; nativeCIrunning. Same verification budgets,
+rollback gates, data boundaries and1800-second production soak remain mandatory.
+See HANDOFF.md for exact continuation and retained temporary state.
 
 ## Glama catalog startup repaired — October 22, 2026
 

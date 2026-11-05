@@ -1,52 +1,19 @@
-## Argus admission diagnosis — November 5 UTC
+## Argus PR239 deployment — November 5 UTC
 
-Owner asked why repeated deployment retries refused. Read-only8.1-second host
-sample found4CPUs, load3.447/4.157/4.427, CPU38.4% idle and1.8% iowait,
-with no D-state processes sampled. Largest sampled process was Maya PostgreSQL
-at87.7% of one core; other services contributed. CPU PSI some avg10=51.25%
-shows scheduling contention, but this short sample does not establish the
-full sustained-load cause or justify weakening admission.
-
-Installed release gate uses one-minute load / CPU count >=0.85 (absolute3.4),
-not instantaneous CPU utilization. No configuration override file is installed.
-Earlier5–7load observations explain refusals; “host at capacity” was too broad.
-API/MCP remain healthy. No new retry, configuration change, cutover or provider
-call was made. Next useful work is validate admission against measured workload
-and establish a suitable release window; repeating an unchanged wait is not repair.
-
-## Argus admission retry refused — November 4, 2026, 23:53 UTC
-
-Owner-requested retry `argus-admit-061f5c2-retry2.service` ran 23:48:52–23:53:53
-UTC and exited 2 (`wait_expired`) after five minutes of `load_per_cpu_pressure`.
-No comparison containers started and no admission was written. Independent
-readback found zero scorecard containers and both existing Argus containers
-healthy on older source `bf58a770` / image `867e6a23`. No deployment or retry
-is running. Candidate remains exact merged source `061f5c2` / image `73f5ff35`.
-
-Supporting configuration PR1839 merged as `591cbf00` with both native checks
-passed. G2KPR907 was still open with trusted PASS and native CI queued at start;
-no gateway activation or provider/doctor/workflow acceptance is claimed.
-Next safe step: establish CPU headroom under the existing3.4 load threshold
-before a fresh bounded admission; preserve source, image and all release gates.
-Do not repeat a five-minute capacity wait without changed headroom evidence.
-All worktrees and prior failed/canceled evidence are retained.
-
-## PR239 deployment and gateway activation — November 4, 2026
-
-- [x] Verify PR239 merged as `061f5c2788b27b44dffcbba72df174a0c3f68358`,
-  download source, and confirm merge CI41924826268 passes.
-- [x] Prepare missing g2k workload registration and encrypted Compose projection:
-  https://github.com/Khamel83/g2k/pull/907 and https://github.com/Khamel83/infra/pull/1839.
-  Trusted exact-head reviews pass; native private CI/merge/adoption remain pending.
-  65 g2k authentication/routing tests and 7 Infra projection tests pass locally.
-- [ ] Complete current exact-image admission, guarded rollout and gateway activation.
-  Image workflow41924826487 built digest `73f5ff35` but refused missing admission.
-  Admission unit `argus-admit-061f5c2` ran 22:28:54–22:33:55 UTC and
-  exited 2 (`wait_expired`) after CPU-pressure deferral. No admission or containers
-  were produced; no retry is running. Existing production remains unchanged.
-- [ ] After verified rollout run `argus doctor`, the requested JSON discovery search,
-  and one bounded search-and-summarize workflow. Record provider outcomes and actual
-  gateway use separately; successful fallback is not gateway acceptance.
+- [x] Verify merged source061f5c2, successful native CI and immutable image73f5ff35.
+- [x] Merge reviewed gateway config Infra1839 and workload registration G2K907;
+  authenticate distinct Argus identity200/44models versus invalid401.
+- [x] Merge/install Infra1843 freshness repair and retire compose code overlays;
+  preserve host files and verify old-image byte parity. Fresh manual backup passed.
+- [ ] Finish exact-image two-attempt comparison; final-20261105 attempt1 completed,
+  attempt2 queued on load pressure. Preserve all failed sealed receipts.
+- [ ] Finish reviewed measured CPU admission source https://github.com/Khamel83/infra/pull/1845
+  and durable gateway verification scratch https://github.com/Khamel83/g2k/pull/914.
+- [ ] Promote existing candidate with normal recovery/rollback gates and1800ssoak.
+- [ ] Run doctor, authenticated tier-capped discovery search and actual
+  search-and-summarize gateway workflow; correlate durable model receipt.
+- [ ] Read back current/known-good/runtime/source and retry original failed
+  promotion job only after completion. Normalize temporary wait/drop-in settings.
 
 ## Glama catalog startup follow-up — October 22, 2026
 
