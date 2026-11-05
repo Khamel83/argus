@@ -1,3 +1,12 @@
+## Updated Engage Quickstrike — November 5, 2026 UTC
+
+- [x] Complete the owner-selected 20-minute read-only refresh and publish the corrected immutable [Quickstrike](https://desk.khamel.com/quickstrike/argus-quickstrike-20261105T2312Z/) ([tailnet](https://homelab.deer-panga.ts.net:8447/quickstrike/argus-quickstrike-20261105T2312Z/)). Source/runtime remain `0e3821ed`; no repair, merge, deployment or worker was launched.
+- [ ] Owner selects findings and a finite delivery cap from the assessment. This is a decision gate, not a new implementation backlog. Recommended ARG-QS-01 through05; browser scope06 is separate. Preserve issue232 as parked and the October31 archive as archived.
+
+Six findings map the existing work: records/PR drift, fresh deployment handoff, uncertain spend/provider readiness, recovery metadata, remaining scorecard qualification (151/154), and optional authenticated browser capability (148). Existing issues and native PRs remain authoritative. Assessment/report does not renew prior grants or enable paid APIs.
+
+Local immutable files: `.artifacts/quickstrikes/2026-11-05T2312Z-argus-quickstrike.json`, `.md`, `.html`; delivery receipt and decision ask are beside them. Corrected audit SHA256 `e7b0eb3b716711445ea488c87ef1c9799d3a1ade3881775620e0878a88143fa6` supersedes2308Z. Old immutable bytes/ask remain retained; use only the corrected revision for selection.
+
 ## Argus gateway rollout — November 5 UTC
 
 - [x] Merge PR239 and deploy its gateway configuration and distinct workload token.
