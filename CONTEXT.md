@@ -1,3 +1,19 @@
+## Argus admission diagnosis — November 5 UTC
+
+Owner asked why repeated deployment retries refused. Read-only8.1-second host
+sample found4CPUs, load3.447/4.157/4.427, CPU38.4% idle and1.8% iowait,
+with no D-state processes sampled. Largest sampled process was Maya PostgreSQL
+at87.7% of one core; other services contributed. CPU PSI some avg10=51.25%
+shows scheduling contention, but this short sample does not establish the
+full sustained-load cause or justify weakening admission.
+
+Installed release gate uses one-minute load / CPU count >=0.85 (absolute3.4),
+not instantaneous CPU utilization. No configuration override file is installed.
+Earlier5–7load observations explain refusals; “host at capacity” was too broad.
+API/MCP remain healthy. No new retry, configuration change, cutover or provider
+call was made. Next useful work is validate admission against measured workload
+and establish a suitable release window; repeating an unchanged wait is not repair.
+
 ## Argus admission retry refused — November 4, 2026, 23:53 UTC
 
 Owner-requested retry `argus-admit-061f5c2-retry2.service` ran 23:48:52–23:53:53
