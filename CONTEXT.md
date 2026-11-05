@@ -1,3 +1,15 @@
+## Approved reliability delivery — November 5, 2026 UTC
+
+Owner approved corrected Quickstrike findings ARG-QS-01–05 in this conversation.
+The accepted selection and audit hash are retained under `.artifacts/quickstrikes/`;
+one existing Homelab claim owns delivery. Browser finding06 and cleanup232 remain
+excluded. Codex weekly baseline41% used at23:18:57UTC; delivery ceiling5.75 points,
+stop new delivery at4.6 points and reserve1.15 for proof. No paid APIs or fresh
+provider canaries. Direct Codex owns records/Git; inherited Herdr pane is unrelated.
+Use existing deployment/admission mechanisms, normal exact-head review/CI/merge,
+and the mandatory1,800-second promotion soak. First checkpoint: clean-source
+compiler handoff and diagnosis of recovery registry/provider observations.
+
 ## Engage assessment decision — November 5, 2026 UTC
 
 Owner selected a 20-minute focused Quickstrike to identify remaining Argus work. Assessment only: no implementation, provider/model call, paid API, source merge or runtime change was authorized or launched. Fresh source and read-only runtime/doctor checks still identify `0e3821ed` / image`355468da`; API/MCP are healthy and readiness remains degraded. Earlier completed gateway workflow is retained as prior effect evidence, not re-executed.

@@ -1,3 +1,15 @@
+## Approved reliability delivery in progress — November 5, 2026 UTC
+
+Owner approved ARG-QS-01–05 from corrected audit e7b0eb3b. Selection and one
+canonical claim are recorded; do not redispatch. Direct Codex owns delivery.
+Budget baseline41% weekly used, cap5.75 points, stop new delivery at45.6% used,
+hard stop46.75%; reserve1.15 points. No paid APIs/new provider canaries. Current
+healthy runtime remains0e3821ed/image355468da. No new repair is deployed yet.
+Next: inspect the existing restore/compiler and scorecard paths, implement the
+smallest reusable handoff, then exact-head review/CI/merge and guarded fresh-image
+proof. Browser148/cleanup232 remain excluded. Preserve dirty primaries, retained
+G2K candidates154–158, and all unpublished worktree records.
+
 ## Engage Quickstrike handoff — November 5, 2026 UTC
 
 Assessment done with proof, within the owner-selected20-minute read-only cap. Product source/runtime is unchanged at`0e3821ed`; prior rollout remains accepted. Corrected report: [desk](https://desk.khamel.com/quickstrike/argus-quickstrike-20261105T2312Z/), [tailnet](https://homelab.deer-panga.ts.net:8447/quickstrike/argus-quickstrike-20261105T2312Z/). Local immutable prefix`.artifacts/quickstrikes/2026-11-05T2312Z-argus-quickstrike`; hash`e7b0eb3b716711445ea488c87ef1c9799d3a1ade3881775620e0878a88143fa6`. Rendered JSON/Markdown/HTML plus evidence snapshot are published. TailnetHTTP200 and served JSON hash match; Access door302 retains authentication. Interactive browser verification is unclaimed because the CUA access host was unavailable.

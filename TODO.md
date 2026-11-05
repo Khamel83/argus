@@ -1,3 +1,11 @@
+## Approved reliability work — November 5, 2026 UTC
+
+- [ ] ARG-QS-01 reconcile current records and existing PR226/238 through normal gates.
+- [ ] ARG-QS-02 automate exact clean-source deployment handoff; prove a new digest with all existing release gates.
+- [ ] ARG-QS-03 reconcile authoritative provider/spend evidence, preserving uncertain charges and unknown balances; no new canaries.
+- [ ] ARG-QS-04 diagnose recovery registry incompleteness and qualify ordinary observations.
+- [ ] ARG-QS-05 qualify the existing single scorecard admission guard against five-second monitoring evidence and exact cleanup; retain151/154 ownership.
+
 ## Updated Engage Quickstrike — November 5, 2026 UTC
 
 - [x] Complete the owner-selected 20-minute read-only refresh and publish the corrected immutable [Quickstrike](https://desk.khamel.com/quickstrike/argus-quickstrike-20261105T2312Z/) ([tailnet](https://homelab.deer-panga.ts.net:8447/quickstrike/argus-quickstrike-20261105T2312Z/)). Source/runtime remain `0e3821ed`; no repair, merge, deployment or worker was launched.
