@@ -1,3 +1,43 @@
+## Argus current deployment checkpoint — November 5 UTC
+
+PR239 source061f5c2/image73f5ff35 completed its1800ssoak and became current +
+known-good at07:15 UTC. Discovery returned10freshresults, with Exa/Tavily/Linkup/
+Parallel/SearXNG/Yahoo/GitHub successes. Doctor passed; Brave was skipped and
+DuckDuckGo failed. Spend remains uncertain; readiness is degraded, not fully healthy.
+
+A real workflow failed before extraction/inference because three presentation
+fields differed from stored search evidence. ArgusPR240 fixed this boundary:
+real regression red→green,68focused and3128full local tests pass/49skip; all8
+native CI checks and exact-head trustedPASS passed. Merged sourcea335e289,
+imagef966565f, release receipt64f96433; both exact-image comparison attempts
+passed and root admission was verified at07:10. The normal promoter now runs
+as `argus-promote-a335e28.service`, log `attempt.6MZ097.log`. No repaired workflow
+or final new-release soak completion is claimed yet.
+
+Infra1839/1843/1845 and G2K907/914 are merged. Gateway projection is durable;
+only HTTP receives the distinct Argus token. Live gateway auth is200/44models;
+MCP has no gateway/DB config. Stale source mounts are removed and host originals
+preserved. Installed measured CPU admission SHA8dbba556 uses explicit70%busy
+limit, single slot and unchanged memory/Docker fences. Temporary wait restored
+from1800to300. G2K adopted d5b2730; durable updater runtime scratch is active and
+its task-only runtime override was removed. Fresh backup20261105T053655Z passed.
+
+Next: let guarded a335e28 promotion finish recovery/rollback and cutover. Then
+run caller-only doctor/discovery and exactly one actual search-and-summarize,
+correlate durable Argus model receipt, retain1800ssoak, verify current/known-good/
+actual image and retry only newest run41984040819's promotion job. Its build is
+successful; only waiting promotion was canceled. Do not rerun superseded source061
+promotion after newer cutover. Preserve failed workflow e98f4e950f6a and receipts.
+
+Owned Mac worktree `.worktrees/deploy-latest`, branchfix/workflow-receipt-projection;
+prior records retained onops/pr239-rollout-checkpoint atab679bf. On Homelab,
+`.worktrees/deploy-latest` remains the061rollback compiler; additional
+`.worktrees/deploy-workflow` is the exacta335compiler, needed while the first
+promoter was active. Retain both pending final idle/preservation checks; primary
+and dirty owner files remain untouched. Private artifacts under
+`.artifacts/2026-11-05-completion/`; host operator acceptance records under
+`~/.local/state/argus-rollout-061f5c2/acceptance/`.
+
 ## Glama catalog startup repaired — October 22, 2026
 
 The failure email referred to a successful install followed by MCP startup
@@ -825,29 +865,3 @@ Work them in this order:
 - `systematic-debugging` for any failed production or CI gate.
 - `verification-before-completion` before closing an issue or claiming production reliability.
 - `handoff` again before clearing the next long session.
-
-## Search-and-summarize receipt projection repair — November 5 UTC
-
-Live PR239 source061f5c2/image73f5ff35 serves healthy API/MCP and passed doctor.
-A fresh tier-capped discovery search returned10results; Exa, Tavily, Linkup,
-Parallel, SearXNG, Yahoo and GitHub succeeded. Brave was skipped; DuckDuckGo
-failed. Spend totals remain uncertain and overall readiness remains degraded.
-Workflow e98f4e950f6a failed before extraction/model inference: its public
-search projection added retrieved_at/source_date/source_type absent from the
-receipt-bound results. Read-only database comparison confirmed exactly those
-three differences. The real broker/presenter regression reproduced UNREADY.
-
-The repair recognizes only that exact presentation shape, verifies every stored
-field, and uses the original stored results for both claim and composition.
-Existing strict receipt binding remains unchanged; changed URLs/content, unknown
-fields or malformed presentation context remain rejected. Public response shape
-and accepted historical rows are untouched. Focused workflow checks61passed
-before expanded tamper cases; native CI/review, immutable image, admission and
-actual gateway workflow remain required. The existing061f5c2 guarded promotion
-is in its mandatory1800ssoak, with healthy runtime; do not interrupt it.
-
-Worktree `.worktrees/deploy-latest` now owns `fix/workflow-receipt-projection`;
-prior records/source are retained on `ops/pr239-rollout-checkpoint` atab679bf.
-Next: finish source gates, then promote only the accepted built digest with
-normal scorecard/recovery/rollback/soak and retry one actual workflow after repair.
-No model request occurred in the failed workflow.
