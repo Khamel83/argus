@@ -1,3 +1,38 @@
+## Current Argus rollout — November 5 UTC
+
+PR241 merged0e3821ed after exact-head trustedPASS and all8native CI checks.
+Post-merge CI41987706565 passed. Local full suite3129passed/49skipped;
+73focused tests include real accepted composition, report/manifest publication,
+disk reload and artifact read. Image355468da and release receipte767dd33 were
+built by41987706504; its successful build is retained, only waiting automatic
+promotion was canceled to preserve the active rollout/clean compiler handoff.
+
+Current runtimea335e289/imagef966565f is healthy and in its1800ssoak under
+argus-promote-a335e28.service (attempt.6MZ097.log); known-good remains061f5c2.
+Actual workflowa49653dc1c18 extracted1source and generated a cited Answer;
+OCI append-only row707713 proves successful Argus-workload inference. Saving
+then failed on immutable cache-age metadata; completion/report remains unproven.
+PR241 fixes exactly that failure. Do not treat the successful model receipt as
+workflow completion or repeat an uncertain model call to mask the failed save.
+
+New exact-image comparison argus-admit-0e3821e.service was admitted07:34:34,
+outputadmit-0e3821ed-20261105. Baselinea335e289/f966565f; candidate0e3821ed/355468da.
+Homelab's idledeploy-latest compiler was reused at exact0e3821ed; activea335
+compilerdeploy-workflow is preserved. Root admission wait is back300s; explicit
+measured CPU mode70%busy, single slot and unchanged memory/Docker gates remain.
+Gateway updater's durable scratch is adopted and its temporary drop-in removed.
+
+Next: finish both comparison attempts; wait for the active rollout's known-good
+receipt; run unchanged guarded promoter for355468da with clean deploy-latest
+source, recovery/rollback and1800ssoak. Then verify one completed workflow with
+published report and durable model receipt; run doctor/discovery on final source,
+read current+known-good/actual image and retry only newest run41987706504's
+promotion job. Never rerun superseded source promotions after newer cutover.
+Preserve failed runs e98f4e950f6a and a49653dc1c18, all preimages and private
+artifacts in.artifacts/2026-11-05-completion/. Protected primaries remain untouched.
+
+<!-- argus-rollout-checkpoint:end -->
+
 ## Glama catalog startup repaired — October 22, 2026
 
 The failure email referred to a successful install followed by MCP startup
