@@ -4,7 +4,9 @@ The owner asked for autonomous completion. Original PR239 exposed two live workf
 
 Final source `0e3821ed` / image `355468da` is serving healthy API and MCP. Doctor and fresh discovery passed; Exa, Tavily, Linkup, Parallel, SearXNG, Yahoo and GitHub returned results. Workflow `7a7196079a9f` completed at 07:58:37 UTC, extracted one usable FastAPI source, generated a cited Answer and published its report/manifest. The completed state was checked on disk; OCI append-only row 707845 proves successful Argus-workload inference. Report SHA256 `ab4cfcd6276082ac8670bd7dcdf5cdfaaa433b2be37ec377d4770eb2636f0545`.
 
-Production observation remains active until about 08:27 UTC; current/known-good completion and newest native promotion rerun remain pending. Prior failures are retained, including the successful inference followed by failed finalization. Overall readiness/spend completeness is not claimed. Reviewed CPU admission uses30% headroom, normal 300 secondsqueue and unchanged resource fences; gateway updater uses its durable private scratch and the temporary override is removed.
+The 1,800-second observation completed at08:26:19 UTC. Current and known-good records, actual image and both healthy containers were independently verified. Native image workflow41987706504 is green on its promotion-only rerun; the original build was retained. This is an idempotent readback after guarded operator promotion, not proof of a fresh unattended deployment. Prior failures are retained, including the successful inference followed by failed finalization. Overall readiness/spend completeness is not claimed. Reviewed CPU admission uses30% headroom, normal 300 secondsqueue and unchanged resource fences; gateway updater uses its durable private scratch and the temporary override is removed.
+
+Detailed dated evidence: `.artifacts/2026-11-05-completion/RELEASE_EVIDENCE.md` and `verification.json`.
 
 <!-- argus-rollout-checkpoint:end -->
 

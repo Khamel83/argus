@@ -2,15 +2,17 @@
 
 Owner authorizes completion; no owner action is needed. Final source is `0e3821ed7edb0da26ca2815e71abf942279f8da5`, image `ghcr.io/khamel83/argus@sha256:355468dacd6b9af4ae16c3c3d39d46e6b4a8ae8573c96b3589d6974633ed4188`, release receipt SHA256 `e767dd33ae7ae818c11cc9ce8f7f41bb34479ddd175ae79698649a9eb177a5d4`.
 
-Both exact-image comparison attempts passed; root admission is verified. Guarded promotion unit `argus-promote-0e3821e.service` is in its mandatory 1,800-second soak, log `attempt.pCIfmz.log`; expected finish about 08:27 UTC. API/MCP are healthy on the final image. Current/known-good completion and native promotion rerun remain pending.
+Both exact-image comparison attempts passed; root admission is verified. Guarded promotion unit `argus-promote-0e3821e.service` completed its mandatory 1,800-second soak at08:26:19 UTC, log `attempt.pCIfmz.log`. API/MCP are healthy on the final image. Current and known-good records match it; cutover marker is absent. Native image workflow41987706504 is green after a promotion-only rerun. Log `attempt.RypDih.log` confirms it found the already loaded known-good image; the original build was retained.
 
 Functional acceptance is complete: doctor exit0; fresh requested discovery returned 10 results across seven successful providers; workflow `7a7196079a9f` completed with one usable source, cited gateway Answer, published report/manifest and independently checked completed disk state. OCI row 707845 at 07:58:37 UTC records successful Argus-workload inference. Verified report is `.artifacts/2026-11-05-completion/verified-fastapi-summary.md`, SHA256 ab4cfcd6276082ac8670bd7dcdf5cdfaaa433b2be37ec377d4770eb2636f0545.
 
-Next: inspect the unit/log until completion; verify both root state records, actual image/mounts and MCP credential isolation. Then `gh run rerun 41987706504 -R Khamel83/argus --job 127113451332`. Rerun only this promotion job, preserving the successful build. Never rerun superseded source promotions after the newer cutover. Do not repeat provider/model tests unless new evidence justifies them.
+No rollout work remains in flight. No owner action is needed. Preserve the evidence and failed earlier attempts. Future fresh deployments must use the supported clean exact-source compiler handoff (`ARGUS_REPO`); the native green rerun here is an idempotent proof after guarded operator promotion. Do not infer unattended clean-checkout automation from it. Never rerun superseded source promotions or repeat model/provider tests without new justification.
 
 Temporary queue extension is removed (normal 300 seconds); intended measured CPU policy is70% busy, one slot and unchanged memory/Docker limits. Gateway configuration is durable and HTTP-only; updater scratch is adopted and its temporary drop-in removed. Preserve all failed receipts and workflows e98f4e950f6a/a49653dc1c18.
 
 Mac worktree `.worktrees/deploy-latest` owns branch `fix/workflow-frozen-metadata` and private artifacts. Homelab compiler `.worktrees/deploy-latest` was safely reused at final source after its older unit finished; extra `.worktrees/deploy-workflow` was verified idle/clean/merged, fully archived (including ignored files), compared against that archive, and removed. Archive: `/var/lib/argus-rollout-061f5c2/deploy-workflow-before-cleanup.tar.gz`, SHA256 `f4b0cfcea0649af6db69ff9d600942f791b8432e25aefdd9861bc2cb40913d89`. The current compiler is retained for reuse; no sibling project folder was created. Dirty primaries and owner files remain untouched. Infra/G2K worktree records and local unpublished checkpoints are retained.
+
+Detailed dated evidence: `.artifacts/2026-11-05-completion/RELEASE_EVIDENCE.md` and `verification.json`.
 
 <!-- argus-rollout-checkpoint:end -->
 

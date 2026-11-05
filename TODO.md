@@ -5,10 +5,12 @@
 - [x] Fix receipt binding in [PR240](https://github.com/Khamel83/argus/pull/240) and metadata finalization in [PR241](https://github.com/Khamel83/argus/pull/241).
 - [x] Verify source `0e3821ed`, image `355468da`, doctor and fresh discovery: 10 results, seven successful providers.
 - [x] Complete workflow `7a7196079a9f`: one usable source, cited gateway Answer, published report/manifest, completed disk state. Gateway receipt row 707845 is successful.
-- [ ] Finish the mandatory 1,800-second soak under `argus-promote-0e3821e.service` (expected about 08:27 UTC).
-- [ ] Verify current/known-good and actual runtime identity, then rerun only newest promotion job127113451332 in run41987706504.
+- [x] Complete the mandatory 1,800-second soak at08:26:19 UTC; current and known-good match the final image.
+- [x] Independently verify healthy runtime/current/known-good and complete the promotion-only rerun: [native run41987706504](https://github.com/Khamel83/argus/actions/runs/41987706504) is green; original build retained.
 
 Readiness remains degraded: Brave skipped, DuckDuckGo failed; external browser/Maya/recovery-registry observations and spend completeness remain separate limits. Yahoo failed in the intermediate sample and succeeded on final source. No further provider/model calls are needed for this rollout.
+
+Detailed dated evidence: `.artifacts/2026-11-05-completion/RELEASE_EVIDENCE.md` and `verification.json`.
 
 <!-- argus-rollout-checkpoint:end -->
 
