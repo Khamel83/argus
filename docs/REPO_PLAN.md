@@ -1,5 +1,15 @@
 # argus repository plan
 
+## November 5 reconciliation
+
+The October11 plan below is a retained historical snapshot. It is not the active
+backlog and does not reactivate the October31 archive. Native issues159 and191
+closed October23; references below describe their older state. Current work is
+owned by TODO.md and native GitHub records. The owner selected Quickstrike01–05;
+browser148 and parked cleanup232 remain excluded. Release/runtime evidence is
+kept separately in the private Argus operations repository. Preserve all original
+requirements and retained candidates; no old coordinator or hold is renewed here.
+
 ## Repository work reconciliation — October 11, 2026
 
 You own this repository plan. G2K executes its admitted native jobs. [Coordinator #191](https://github.com/Khamel83/argus/issues/191) tracks this plan and remains parked. Docs and todo.khamel.com publish projections.

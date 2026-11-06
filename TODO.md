@@ -1,10 +1,10 @@
 ## Approved Quickstrike reliability work — November 5, 2026
 
-- [ ] ARG-QS-01 reconcile current records and existing PR226/238; PR238 closed as superseded by https://github.com/Khamel83/argus/pull/242 with branch/history retained. PR226 awaits151/154 runtime evidence.
-- [ ] ARG-QS-02 install reviewed exact-source handoff (https://github.com/Khamel83/infra/pull/1851), then prove one genuinely new digest through all release gates.
+- [x] ARG-QS-01 reconcile current records; PR238/226 explicitly retired with branches/history preserved; native159/191 confirmedclosed, retainedplan markedhistorical. Source242 and privateoperatorreport preserve current evidence.
+- [x] ARG-QS-02 reviewed handoff1851 installed; native workflow42131947406 promoted genuinely new77a29f97/image198e2129 through clean compiler, both attempts, restore/rollback and1,800s soak. Current/known-good match receipt39b634b1; no marker, API/MCPhealthy.
 - [ ] ARG-QS-03 preserve the Brave uncertain parse-error attempt until authoritative settlement; distinguish expired observations from failures and budget estimates from balances.
-- [ ] ARG-QS-04 publish derived registry evidence and qualify a fresh disposable restore plus ordinary producer/reader observations.
-- [ ] ARG-QS-05 qualify the existing guard against five-second Baywatch evidence during real scorecard activity and exact resource cleanup; existing151/154 remain acceptance authority.
+- [ ] ARG-QS-04 fresh disposable restore00:00:03 now proves registrycompleteness; protected reader still pinsbf58a770. Infra1853 head58aaded6 has exact-head PASS/greenCI, but helper adoption/ordinary reader proof remain pending at approved delivery cutoff. Schema-promotion flags remain separately unproven.
+- [x] ARG-QS-05 qualify the existing guard: both real attempts/all four sides sampled;231 evidence calls, zero5s misses, max1.460132s; zero owned containers/networks/volumes remain. Root `/var/lib/argus-reliability-e7b0eb3b/qualification-summary.json` and residuals bind proof to native workflow42131947406/image198e2129. Existing151/154 still need native record reconciliation after release acceptance.
 
 ## Glama catalog startup follow-up — October 22, 2026
 

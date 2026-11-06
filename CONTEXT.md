@@ -1,5 +1,19 @@
 ## Approved reliability closure — November 5, 2026
 
+Final00:33UTC November6: source77a29f97/image198e2129 is known-good after native
+fresh-image admission, restore/rollback, cutover and full1,800s soak. API/MCP
+healthy; current/known-good receipts match and cutover marker absent. Registry
+completeness now passes; schema_contract_dirty remains an unproven separategate.
+New delivery stopped at46%weeklyusage (5/5.75points). Infra1853's corrected
+head58aaded6 has trusted PASS/greenCI but remains uninstalled; its adoption is
+pending a later bounded delivery. Current Tavily protected binding is stillold.
+
+Release handoff1851 is merged acb8e192 and its three scoped helpers are installed
+with durable before-images/readback. Recovery242 merged77a29f97 with all8CI and
+trusted exact-head PASS. New image workflow42131947406 is running; this does not
+yet establish deployed runtime or effect. Root finite monitoring samples the
+existing five-second evidence APIs concurrently with the upcoming scorecards.
+
 Owner approved corrected Quickstrike ARG-QS-01–05; excluded browser148 and
 parked cleanup232. Cap5.75 Codex weekly points from41%used; stop new delivery
 at45.6%used, reserve1.15 points; no paid APIs/new provider canaries. One existing

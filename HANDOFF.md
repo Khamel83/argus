@@ -1,5 +1,48 @@
 ## Approved reliability delivery — November 5, 2026
 
+FINAL00:33UTC November6: native77a29f97/image198e2129 completed1,800s soak;
+current/known-good bothcomplete and receipt39b634b1 match. API/MCP healthy,
+no cutover marker, lockfree. GitHub42131947406 cleanup/final conclusion pending
+at this checkpoint. All682 protected files unchanged. Full operator evidence:
+argus-ops/audits/2026-11-05/RELIABILITY_CLOSURE.md and localprivateartifacts.
+Budget46%used from41%baseline =5/5.75points; stopnewdelivery cutoff45.6% reached.
+Only proof/records reserve remains. No further installation or provider call.
+Infra1853 head58aaded6 now has exact-head PASS/bothCIgreen; helper **uninstalled**,
+normal merge/adoption pending. Protected Tavily binding remainsbf58a770.
+Next bounded delivery: read1853 mergedcommit/currentreview, preserve root
+helper/promoter preimages under freepromotionlock, adopt exact merged files,
+then native known-good retry and ordinary producer/reader verification.
+Do not reset claims, attempts or funding. PR226/238 retired;151/154 retained
+criteria and Brave/schema/Maya/browser/cleanup boundaries remain explicit.
+
+00:03UTC November6: native workflow42131947406 cut over to source77a29f97 /
+image198e2129 after compiler, both live comparisons, candidate/recovery/rollback
+and production gates passed. Full1,800s soak is running, expected around00:32UTC.
+Restore00:00:03 records metadata_registry_complete=true; compatibility/human
+approval flags remain separately false. Completed finite monitor:77 samples /
+231 calls, zero5s misses, max1.460132s, all four sides covered and zero residual
+containers/networks/volumes; monitor unit stopped successfully. Root proof and
+local copies are under `.artifacts/2026-11-05-reliability/` and
+`/var/lib/argus-reliability-e7b0eb3b/`. Source-only protected binding rotation
+is proposed in Infra1853, head0469cfc8, local260pass/1skip; native gates pending.
+Do not install it while current promotion holds its lock. After soak completes,
+adopt reviewed helper/promoter with CAS before-images, then use native known-good
+promotion retry for binding reconciliation and verify ordinary reader evidence.
+Cap checkpoint43%weekly used at23:59:38 (2/5.75points), stopnew45.6%,hard46.75%.
+
+23:47UTC checkpoint: Infra1851 merged acb8e192 after exact-head PASS/all checks.
+Scoped compiler/wrapper/promoter install completed with retained CAS before-images,
+root receipt `/var/lib/argus-reliability-e7b0eb3b/handoff-install/installed.json`.
+Argus242 merged77a29f97 after all8CI/exact-head PASS. Image workflow42131947406
+is building the genuinely new release. Finite monitoring unit
+argus-qs-monitor-e7b0eb3b.service is running (hard3600seconds, no providers),
+writing root-onlymonitoring.jsonl in the same evidence directory. Stop via its
+monitoring.stop file after scorecards finish; do not leave it beyond qualification.
+Runtime remains0e3821ed until native promotion succeeds. No manual compiler
+override/admission has been run. Next: inspect workflow and promoter log, verify
+all four sampled scorecard projects, cleanup, restore and mandatory1,800s soak.
+Tavily protected binding still pinsbf58a770; rotate only after accepted finalsource.
+
 Owner approved ARG-QS-01–05. Reused `.worktrees/deploy-latest` from fetched
 origin/main0e3821ed onfix/recovery-registry-evidence. Prior rollout, Quickstrike
 and approval records remain preserved onfix/workflow-frozen-metadata/b7c8c1e
