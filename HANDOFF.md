@@ -15,6 +15,14 @@ then native known-good retry and ordinary producer/reader verification.
 Do not reset claims, attempts or funding. PR226/238 retired;151/154 retained
 criteria and Brave/schema/Maya/browser/cleanup boundaries remain explicit.
 
+Final record readback:1853 merged8f5b87596f1553fb94d274b592627e7046751c8f;
+adoption remains uninstalled at cutoff. Native workflow42131947406 still waits
+for SSH/promotion acknowledgment despite accepted runtime/lockfree state; do
+not call that workflow green. Operator report is published as argus-ops PR12,
+normal review/merge pending. Next read-only command:
+`gh run view 42131947406 -R Khamel83/argus --json status,conclusion`.
+Both151/154 retain the broader original criteria;231-call proof is linked on151.
+
 00:03UTC November6: native workflow42131947406 cut over to source77a29f97 /
 image198e2129 after compiler, both live comparisons, candidate/recovery/rollback
 and production gates passed. Full1,800s soak is running, expected around00:32UTC.
