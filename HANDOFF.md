@@ -23,6 +23,13 @@ normal review/merge pending. Next read-only command:
 `gh run view 42131947406 -R Khamel83/argus --json status,conclusion`.
 Both151/154 retain the broader original criteria;231-call proof is linked on151.
 
+Fresh final fetch: defaultmain advanced toe2a632c5310be5b4044f2fc6f2898b4d7132870b
+via Janitor243; diff from deployed77a29f97 contains onlyCONTEXT.md/TODO.md,
+no application/config/workflow change. Its automatic image workflow42132634652
+is pending; do not confuse that later docs-only release with accepted77a29f97.
+No later workflow was launched/reset/canceled by this engagement. Recheck actual
+current/known-good before any future binding adoption; source may advance.
+
 00:03UTC November6: native workflow42131947406 cut over to source77a29f97 /
 image198e2129 after compiler, both live comparisons, candidate/recovery/rollback
 and production gates passed. Full1,800s soak is running, expected around00:32UTC.
