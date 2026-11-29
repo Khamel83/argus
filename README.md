@@ -30,7 +30,7 @@ Retrieval platform for AI agents. Argus routes search across 14 providers, recov
 
 _Built for AI agent builders, RAG pipelines, and ops teams who need reliable search, capture, and local evidence without stitching APIs together._
 
-> Status: beta. The retrieval workflows and corpus model are production-oriented, but still maturing.
+> Maturity: beta. The retrieval workflows and corpus model are production-oriented, but still maturing.
 
 > Status: see the public [status page](docs/STATUS.md). Authorized maintainers
 > can use the private [argus-ops README](https://github.com/Khamel83/argus-ops/blob/main/README.md) for the latest dated reports.
