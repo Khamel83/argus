@@ -39,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   results so far span at least `ARGUS_MIN_GOOD_RESULTS` distinct domains
   (default 3), rather than when the raw result count is reached.
 
+### Fixed
+- A shorter or still-incomplete archive copy no longer replaces a longer
+  quality-passed live page. Wayback and archive.is win only when the copy is
+  strictly longer and the completeness check says it is complete (#277).
+
 ## [1.6.5] - 2026-10-21
 
 ### Security
