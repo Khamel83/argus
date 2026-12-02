@@ -1,9 +1,9 @@
 # Handoff
 ## December 1, 2026, 7:40 PM PT — #277 source fix, not deployed
 
-- Done: Wayback and archive.is no longer return on the first quality pass. An archive copy replaces a quality-passed page only when the copy is strictly longer and completeness says it is complete. A shorter or still-incomplete copy leaves the live page in place. `tests/test_extraction.py`: 46 passed.
+- Done: Wayback and archive.is no longer return on the first quality pass. An archive copy replaces a quality-passed page only when the copy is strictly longer and completeness says it is complete. A shorter or still-incomplete copy leaves the live page in place. `tests/test_extraction.py`: 46 passed. Pull request: https://github.com/Khamel83/argus/pull/316. Code commit `b3a0c2e`.
 - Not deployed. This run does not merge. Production stays on `dbbea122` until a release after merge.
-- Next: the pull request closes https://github.com/Khamel83/argus/issues/277. After merge, `gh workflow run docker-publish.yml -R Khamel83/argus --ref main`. Read Homelab `current.json` before any claim that production keeps the live page.
+- Next: after merge, `gh workflow run docker-publish.yml -R Khamel83/argus --ref main`. Read Homelab `current.json` before any claim that production keeps the live page.
 - Recheck: `uv run --extra dev --frozen pytest tests/test_extraction.py -v --tb=short`
 
 ## November 27, 2026, 1:57 PM PT — #264 live in production
