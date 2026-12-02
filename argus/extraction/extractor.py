@@ -171,6 +171,34 @@ def _should_continue_for_completeness(result: ExtractedContent, step: int) -> bo
     return (not cr.is_complete) and cr.confidence >= _COMPLETENESS_RETRY_CONFIDENCE
 
 
+def _archive_replaces_quality_result(
+    candidate: ExtractedContent,
+    incumbent: ExtractedContent | None,
+) -> bool:
+    """Return True when an archive copy should become the extraction result.
+
+    Archive steps used to return on the first quality pass. A menu page can
+    fail the completeness check and still be the better page. The archive
+    copy wins only when it is strictly longer and completeness says it is
+    complete while the earlier page is not.
+    """
+    if incumbent is None:
+        return True
+    if candidate.word_count <= incumbent.word_count:
+        return False
+    candidate_complete = (
+        candidate.completeness_result is not None
+        and candidate.completeness_result.is_complete
+    )
+    if not candidate_complete:
+        return False
+    incumbent_complete = (
+        incumbent.completeness_result is not None
+        and incumbent.completeness_result.is_complete
+    )
+    return not incumbent_complete
+
+
 def _safe_final_url(original_url: str, final_url: str) -> tuple[bool, str]:
     """Validate a post-redirect URL before using fetched content."""
     if not final_url or final_url == original_url:
@@ -947,12 +975,20 @@ async def _extract_url_unpersisted(
                 record_quality_outcome(result, passed, reason)
                 result.extractors_tried = list(extractors_tried)
                 if passed:
-                    track_quality_pass(result)
                     result.completeness_result = assess_completeness(result.text, url)
-                    logger.info("Extracted %s via %s (%d words)", url[:60], step_name, result.word_count)
-                    if allow_legacy_cache_writes:
-                        _cache.put(cache_key, result)
-                    return result
+                    # A short or still-incomplete archive copy must not hide a
+                    # quality-passed page already in hand (#277).
+                    if _archive_replaces_quality_result(result, best_quality_result):
+                        track_quality_pass(result)
+                        logger.info(
+                            "Extracted %s via %s (%d words)",
+                            url[:60],
+                            step_name,
+                            result.word_count,
+                        )
+                        if allow_legacy_cache_writes:
+                            _cache.put(cache_key, result)
+                        return result
         except Exception as e:
             logger.warning("%s failed for %s: %s", step_name.capitalize(), url[:60], e)
 

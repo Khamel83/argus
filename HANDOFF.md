@@ -1,4 +1,11 @@
 # Handoff
+## December 1, 2026, 7:40 PM PT — #277 source fix, not deployed
+
+- Done: Wayback and archive.is no longer return on the first quality pass. An archive copy replaces a quality-passed page only when the copy is strictly longer and completeness says it is complete. A shorter or still-incomplete copy leaves the live page in place. `tests/test_extraction.py`: 46 passed. Pull request: https://github.com/Khamel83/argus/pull/316. Code commit `b3a0c2e`.
+- Not deployed. This run does not merge. Production stays on `dbbea122` until a release after merge.
+- Next: after merge, `gh workflow run docker-publish.yml -R Khamel83/argus --ref main`. Read Homelab `current.json` before any claim that production keeps the live page.
+- Recheck: `uv run --extra dev --frozen pytest tests/test_extraction.py -v --tb=short`
+
 ## November 27, 2026, 1:57 PM PT — #264 live in production
 
 - Done: the release with the loosened gate (0.95) also expired (run 46061912900); the gate file was restored to 0.7 automatically. Homelab was 99.7% CPU busy (ffmpeg repair job, Jellyfin, Plex, minuspod). At 1:21 PM PT this session recreated `argus` by hand with the promoter's `production_up` step: same image `sha256:2ff1af5f…` (`dbbea122`), promotion lock held, rendered diff = one env key, `argus-mcp` not recreated. `argus-production-gates` passed. `current.json` is unchanged and still true. Restore: https://github.com/Khamel83/infra/issues/1928#issuecomment-7228475684 (decide by Dec 4, 2026).
