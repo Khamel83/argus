@@ -15,7 +15,7 @@ Retrieval platform for AI agents. Argus routes search across 14 providers, recov
 **Features at a glance:**
 
 - **Topology-aware acquisition** — Argus knows if it's on a residential IP or datacenter, routing search and extraction automatically to avoid blocks and minimize network hops.
-- **14 providers, one API** — free-first tier routing, budget-exhausted providers skipped automatically
+- **14 providers, one API** — free-first tier routing; providers with an exhausted budget are skipped automatically
 - **Zero-key start** — `pip install argus-search` gives you DuckDuckGo + Yahoo immediately, no accounts needed
 - **SearXNG self-host = 70+ engines** — Google, Bing, Yahoo, Startpage, Ecosia, Qwant and more via one Docker container
 - **12-step content extraction** — returns full page text with quality gates, not just links
