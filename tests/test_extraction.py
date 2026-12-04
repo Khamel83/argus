@@ -221,6 +221,11 @@ def _good_text(n: int = 150) -> str:
     return " ".join(["word"] * (n - 1) + ["done."])
 
 
+def _open_text(n: int) -> str:
+    """Generate n words that end mid-sentence, so completeness can retry."""
+    return " ".join(f"word{index}" for index in range(n))
+
+
 # Failing result used to simulate extractor failures in chain tests
 _BAD_RESULT = ExtractedContent(url="https://example.com", error="failed")
 
@@ -415,6 +420,152 @@ class TestExtractUrl:
         assert result.completeness_result.recommended_action == "try_full_fetch"
         assert mock_chain["archive_is"].await_count == 1
         assert result.attempts[-1].extractor == "archive_is"
+
+    @pytest.mark.asyncio
+    async def test_shorter_incomplete_archive_loses_to_longer_live_page(
+        self,
+        mock_chain,
+    ):
+        """Issue #277: a menu page can look incomplete and still beat Wayback."""
+        from argus.extraction.extractor import extract_url, _cache, _domain_limiter
+
+        _cache.clear()
+        _domain_limiter.clear()
+
+        live_text = _open_text(397)
+        archive_text = _open_text(121)
+        mock_chain["playwright"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Live menu",
+            text=live_text,
+            word_count=len(live_text.split()),
+            extractor=ExtractorName.PLAYWRIGHT,
+        )
+        mock_chain["wayback"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Archive copy",
+            text=archive_text,
+            word_count=len(archive_text.split()),
+            extractor=ExtractorName.WAYBACK,
+        )
+
+        result = await extract_url("https://www.lausd.org/")
+
+        assert result.extractor == ExtractorName.PLAYWRIGHT
+        assert result.text == live_text
+        assert result.word_count == 397
+        assert result.quality_passed is True
+        assert result.archive_used is False
+        assert result.source_type == "live"
+        assert result.completeness_result is not None
+        assert result.completeness_result.is_complete is False
+        assert mock_chain["wayback"].await_count == 1
+        assert mock_chain["archive_is"].await_count == 1
+
+    @pytest.mark.asyncio
+    async def test_shorter_complete_archive_loses_to_longer_live_page(
+        self,
+        mock_chain,
+    ):
+        from argus.extraction.extractor import extract_url, _cache, _domain_limiter
+
+        _cache.clear()
+        _domain_limiter.clear()
+
+        live_text = _open_text(397)
+        archive_text = _good_text(121)
+        mock_chain["playwright"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Live menu",
+            text=live_text,
+            word_count=len(live_text.split()),
+            extractor=ExtractorName.PLAYWRIGHT,
+        )
+        mock_chain["wayback"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Archive copy",
+            text=archive_text,
+            word_count=len(archive_text.split()),
+            extractor=ExtractorName.WAYBACK,
+        )
+
+        result = await extract_url("https://www.lausd.org/")
+
+        assert result.extractor == ExtractorName.PLAYWRIGHT
+        assert result.word_count == 397
+        assert result.archive_used is False
+
+    @pytest.mark.asyncio
+    async def test_longer_incomplete_archive_loses_to_live_page(
+        self,
+        mock_chain,
+    ):
+        from argus.extraction.extractor import extract_url, _cache, _domain_limiter
+
+        _cache.clear()
+        _domain_limiter.clear()
+
+        live_text = _open_text(397)
+        archive_text = _open_text(520)
+        mock_chain["playwright"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Live menu",
+            text=live_text,
+            word_count=len(live_text.split()),
+            extractor=ExtractorName.PLAYWRIGHT,
+        )
+        mock_chain["wayback"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Archive copy",
+            text=archive_text,
+            word_count=len(archive_text.split()),
+            extractor=ExtractorName.WAYBACK,
+        )
+
+        result = await extract_url("https://www.lausd.org/")
+
+        assert result.extractor == ExtractorName.PLAYWRIGHT
+        assert result.word_count == 397
+        assert result.archive_used is False
+
+    @pytest.mark.asyncio
+    async def test_longer_complete_archive_replaces_incomplete_live_page(
+        self,
+        mock_chain,
+    ):
+        from argus.extraction.extractor import extract_url, _cache, _domain_limiter
+
+        _cache.clear()
+        _domain_limiter.clear()
+
+        live_text = _open_text(397)
+        archive_text = _good_text(520)
+        mock_chain["playwright"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Live menu",
+            text=live_text,
+            word_count=len(live_text.split()),
+            extractor=ExtractorName.PLAYWRIGHT,
+        )
+        mock_chain["wayback"].return_value = ExtractedContent(
+            url="https://www.lausd.org/",
+            title="Archive copy",
+            text=archive_text,
+            word_count=len(archive_text.split()),
+            extractor=ExtractorName.WAYBACK,
+        )
+
+        result = await extract_url("https://www.lausd.org/")
+
+        assert result.extractor == ExtractorName.WAYBACK
+        assert result.text == archive_text
+        assert result.word_count == 520
+        assert result.quality_passed is True
+        assert result.archive_used is True
+        assert result.source_type == "archive"
+        assert result.completeness_result is not None
+        assert result.completeness_result.is_complete is True
+        assert mock_chain["archive_is"].await_count == 0
 
     @pytest.mark.asyncio
     async def test_all_low_quality_content_remains_rejected(self, mock_chain):
