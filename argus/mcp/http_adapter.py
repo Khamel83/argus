@@ -3,37 +3,15 @@
 from __future__ import annotations
 
 import json
-import secrets
-import time
 from typing import Any
 from urllib.parse import quote
 
-from argus.authority import HttpAuthorityClient
+from argus.authority import HttpAuthorityClient, request_retrieval
 from argus.operations.presentation import (
     budget_remaining,
     nested_status_failures,
     provider_display_state,
 )
-
-
-def _adapter_unready(detail: str) -> dict[str, Any]:
-    request_id = f"mcp-{secrets.token_hex(8)}"
-    return {
-        "contract_version": "2.0",
-        "outcome": "unready",
-        "request_id": request_id,
-        "result": None,
-        "error": {
-            "type": "urn:argus:problem:unready",
-            "title": "Unready",
-            "status": 503,
-            "detail": detail,
-            "instance": f"urn:argus:request:{request_id}",
-            "code": "unready",
-            "retryable": False,
-            "retry_after_seconds": None,
-        },
-    }
 
 
 def _search_markdown(payload: dict[str, Any]) -> str:
@@ -246,42 +224,15 @@ class HttpMcpAdapter:
 
     async def _v2_request(
         self,
-        path: str,
+        route: str,
         *,
         payload: dict[str, Any],
         token: str | None,
     ) -> dict[str, Any]:
-        from argus.authority import AuthorityRequestError
-
-        selection = await self._client.resolve_http_contract(
-            None,
-            time.monotonic,
+        _, response = await request_retrieval(
+            self._client, route, payload, request_id_prefix="mcp", token=token
         )
-        if (
-            selection.outcome != "ready"
-            or selection.contract_version != "2.0"
-            or selection.base_path != "/api/v2"
-        ):
-            return _adapter_unready("Argus HTTP contract discovery is unavailable")
-        try:
-            return await self._client.request_v2(
-                path,
-                payload=payload,
-                token=token,
-            )
-        except AuthorityRequestError as error:
-            # A v2 authority failure is already a complete typed envelope.  A
-            # transport wrapper may raise it while retaining that envelope;
-            # never replace it with a generic unready response.
-            envelope = getattr(error, "envelope", None)
-            if envelope is not None:
-                try:
-                    from argus.contracts import validate_v2_envelope
-
-                    return validate_v2_envelope(envelope).model_dump(mode="json")
-                except (TypeError, ValueError):
-                    pass
-            return _adapter_unready("Argus HTTP execution authority is unavailable")
+        return response
 
     async def search_web_v2(
         self,
@@ -308,7 +259,7 @@ class HttpMcpAdapter:
         if session_id:
             request["session_id"] = session_id
         return await self._v2_request(
-            "/api/v2/search",
+            "/search",
             payload=request,
             token=token,
         )
@@ -325,7 +276,7 @@ class HttpMcpAdapter:
     ) -> dict[str, Any]:
         del caller_identity
         return await self._v2_request(
-            "/api/v2/recover-url",
+            "/recover-url",
             payload={
                 "url": url,
                 "title": title,
@@ -346,7 +297,7 @@ class HttpMcpAdapter:
     ) -> dict[str, Any]:
         del caller_identity
         return await self._v2_request(
-            "/api/v2/expand",
+            "/expand",
             payload={
                 "query": query,
                 "context": context,
@@ -369,7 +320,7 @@ class HttpMcpAdapter:
     ) -> dict[str, Any]:
         del caller_identity
         return await self._v2_request(
-            "/api/v2/extract",
+            "/extract",
             payload={
                 "url": url,
                 "domain": domain,

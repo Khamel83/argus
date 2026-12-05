@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
+import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Callable, Mapping
 from urllib.parse import urlsplit
@@ -211,6 +213,70 @@ class HttpAuthorityClient:
             payload=payload,
             token=token,
         )
+
+
+async def request_retrieval(
+    client: HttpAuthorityClient,
+    route: str,
+    payload: Mapping[str, Any],
+    *,
+    request_id_prefix: str,
+    allow_v1: bool = False,
+    token: str | None = None,
+) -> tuple[str, dict[str, Any]]:
+    """Discover a wire contract and send at most one retrieval request."""
+    from argus.contracts import validate_v2_envelope
+
+    try:
+        selection = await client.resolve_http_contract(None, time.monotonic)
+    except Exception:
+        return "v2", _retrieval_unready(request_id_prefix, "contract discovery")
+
+    if selection.outcome == "ready":
+        if (selection.contract_version, selection.base_path) == ("2.0", "/api/v2"):
+            try:
+                response = await client.request_v2(
+                    f"/api/v2{route}", payload=payload, token=token
+                )
+                return "v2", response
+            except Exception as error:
+                envelope = getattr(error, "envelope", None)
+                if envelope is not None:
+                    try:
+                        return "v2", validate_v2_envelope(envelope).model_dump(mode="json")
+                    except (TypeError, ValueError):
+                        pass
+            return "v2", _retrieval_unready(request_id_prefix, "execution authority")
+        if allow_v1 and (selection.contract_version, selection.base_path) == ("1", "/api"):
+            try:
+                response = await client.request(
+                    "POST", f"/api{route}", payload=payload, token=token
+                )
+                return "v1", response
+            except Exception:
+                return "v2", _retrieval_unready(request_id_prefix, "execution authority")
+
+    return "v2", _retrieval_unready(request_id_prefix, "contract discovery")
+
+
+def _retrieval_unready(request_id_prefix: str, stage: str) -> dict[str, Any]:
+    request_id = f"{request_id_prefix}-{secrets.token_hex(8)}"
+    return {
+        "contract_version": "2.0",
+        "outcome": "unready",
+        "request_id": request_id,
+        "result": None,
+        "error": {
+            "type": "urn:argus:problem:unready",
+            "title": "Unready",
+            "status": 503,
+            "detail": f"Argus HTTP {stage} is unavailable",
+            "instance": f"urn:argus:request:{request_id}",
+            "code": "unready",
+            "retryable": False,
+            "retry_after_seconds": None,
+        },
+    }
 
 
 _FORBIDDEN_ADAPTER_EXACT = {

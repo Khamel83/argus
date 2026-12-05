@@ -1115,7 +1115,6 @@ def serve_mcp(
     backend = build_mcp_backend() if backend is None else backend
     auth_config = AuthConfig.from_env()
     from argus.api.security import TransportSecurityGuard
-    from argus.config import load_config
     from argus.workflows.research_targets import ResearchTarget
 
     # MCPServer evaluates postponed annotations against the defining module's
@@ -1123,12 +1122,12 @@ def serve_mcp(
     # the import-time adapter surface, then expose it only for that registration.
     globals()["ResearchTarget"] = ResearchTarget
 
-    config = load_config()
+    production = os.environ.get("ARGUS_ENV", "").strip().lower() == "production"
     remotely_exposed = _mcp_remote_exposed()
     security_guard = TransportSecurityGuard.from_environment()
     is_network_transport = transport in {"sse", "streamable-http"}
     use_remote_auth = is_network_transport and (
-        config.env == "production"
+        production
         or remotely_exposed
         or remote_mcp_requires_auth(transport, host)
     )
