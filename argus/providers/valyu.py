@@ -7,7 +7,6 @@ Pricing: CPM-based (~$0.0015 per 1-result fast_mode search)
 """
 
 import time
-from typing import List
 
 import httpx
 
@@ -16,7 +15,6 @@ from argus.logging import get_logger
 from argus.models import (
     ProviderName,
     ProviderStatus,
-    SearchResult,
     SearchQuery,
 )
 from argus.providers.base import BaseProvider
@@ -131,37 +129,3 @@ class ValyuProvider(BaseProvider):
                 request_evidence=request_evidence,
                 observed_status=self._response_status(resp),
             )
-
-    def _normalize(self, raw_results: list) -> List[SearchResult]:
-        results = []
-        for i, item in enumerate(raw_results):
-            url = item.get("url") or ""
-            if not url:
-                continue
-            results.append(
-                SearchResult(
-                    url=url,
-                    title=item.get("title", ""),
-                    snippet=item.get("description") or item.get("content", "")[:300],
-                    domain=self._extract_domain(url),
-                    provider=self.name,
-                    score=item.get("relevance_score", 0.0),
-                    raw_rank=i,
-                    metadata={
-                        "source": item.get("source", ""),
-                        "source_type": item.get("source_type", ""),
-                        "publication_date": item.get("publication_date", ""),
-                        "cost_usd": item.get("price", 0),
-                    },
-                )
-            )
-        return results
-
-    @staticmethod
-    def _extract_domain(url: str) -> str:
-        try:
-            from urllib.parse import urlparse
-
-            return urlparse(url).netloc
-        except Exception:
-            return ""

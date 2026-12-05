@@ -7,7 +7,6 @@ Pricing: Free (unauthenticated rate limit: 10/min; authenticated: 30/min, 5k/min
 """
 
 import time
-from typing import List
 
 import httpx
 
@@ -16,7 +15,6 @@ from argus.logging import get_logger
 from argus.models import (
     ProviderName,
     ProviderStatus,
-    SearchResult,
     SearchQuery,
 )
 from argus.providers.base import BaseProvider
@@ -122,29 +120,3 @@ class GitHubProvider(BaseProvider):
                 request_evidence=request_evidence,
                 observed_status=self._response_status(resp),
             )
-
-    def _normalize(self, items: list) -> List[SearchResult]:
-        results = []
-        for i, item in enumerate(items):
-            url = item.get("html_url") or ""
-            if not url:
-                continue
-            results.append(
-                SearchResult(
-                    url=url,
-                    title=item.get("full_name", ""),
-                    snippet=item.get("description", "") or "",
-                    domain="github.com",
-                    provider=self.name,
-                    score=0.0,
-                    raw_rank=i,
-                    metadata={
-                        "stars": item.get("stargazers_count", 0),
-                        "language": item.get("language", ""),
-                        "forks": item.get("forks_count", 0),
-                        "topics": item.get("topics", []),
-                        "updated": item.get("updated_at", ""),
-                    },
-                )
-            )
-        return results
