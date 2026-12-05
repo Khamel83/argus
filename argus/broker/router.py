@@ -222,9 +222,8 @@ class SearchBroker:
             self._utc_clock,
         )
         operation_deadline = monotonic_started_at + (plan.deadline_ms / 1_000)
-        provider_phase_deadline = max(
-            monotonic_started_at,
-            operation_deadline - 5.0,
+        provider_phase_deadline = (
+            monotonic_started_at + plan.provider_phase_budget_ms / 1_000
         )
 
         cache_run_id = os.urandom(8).hex()
@@ -567,7 +566,7 @@ class SearchBroker:
 
             started = self._monotonic_clock()
             operation_deadline = started + plan.deadline_ms / 1_000
-            provider_deadline = max(started, operation_deadline - 5.0)
+            provider_deadline = started + plan.provider_phase_budget_ms / 1_000
             execution = await self._executor.execute(
                 query,
                 tuple(
