@@ -388,7 +388,6 @@ async def _extract_url_unpersisted(
     content_type: str = "article",
     free_only: bool = False,
     allow_legacy_cache: bool = True,
-    allow_legacy_cache_writes: bool = True,
     caller: str = "",
     request_id: str = "",
     operation_id: str | None = None,
@@ -473,9 +472,6 @@ async def _extract_url_unpersisted(
                     failure_summary=result.error,
                 )
             ]
-        if not result.error:
-            if allow_legacy_cache_writes:
-                _cache.put(cache_key, result)
         return result
 
     extractors_tried = []
@@ -537,20 +533,26 @@ async def _extract_url_unpersisted(
             result.attempts = list(attempts)
         return result
 
-    def record_quality_outcome(
-        result: ExtractedContent, passed: bool, reason: str
-    ) -> None:
-        if not attempts or passed:
-            return
-        previous = attempts[-1]
-        attempts[-1] = ExtractionAttempt(
-            extractor=previous.extractor,
-            status="quality_failed",
-            latency_ms=previous.latency_ms,
-            failure_summary=reason or "quality_gate_failed",
-            spend=previous.spend,
+    def passes_quality(result: ExtractedContent | None, name: str) -> bool:
+        if result is None or not result.text or result.error:
+            return False
+        passed, reason = _run_quality_gate(
+            result.text, url, name, content_type=content_type
         )
-        result.attempts = list(attempts)
+        result.quality_passed = passed
+        result.quality_reason = reason if not passed else None
+        result.extractors_tried = list(extractors_tried)
+        if attempts and not passed:
+            previous = attempts[-1]
+            attempts[-1] = ExtractionAttempt(
+                extractor=previous.extractor,
+                status="quality_failed",
+                latency_ms=previous.latency_ms,
+                failure_summary=reason or "quality_gate_failed",
+                spend=previous.spend,
+            )
+            result.attempts = list(attempts)
+        return passed
 
     def record_policy_skip(name: str, reason: str) -> None:
         """Record a policy decision without invoking the extractor helper."""
@@ -710,22 +712,10 @@ async def _extract_url_unpersisted(
 
         result = await run_attempt("playwright", extract_share_link, url)
         result.extractors_tried = list(extractors_tried)
-        if result.text and not result.error:
-            passed, reason = _run_quality_gate(
-                result.text,
-                url,
-                "playwright",
-                content_type=content_type,
-            )
-            result.quality_passed = passed
-            result.quality_reason = reason if not passed else None
-            record_quality_outcome(result, passed, reason)
-            if passed:
-                track_quality_pass(result)
-                result.completeness_result = assess_completeness(result.text, url)
-                if allow_legacy_cache_writes:
-                    _cache.put(cache_key, result)
-                return result
+        if passes_quality(result, "playwright"):
+            track_quality_pass(result)
+            result.completeness_result = assess_completeness(result.text, url)
+            return result
         # A share page has no recoverable static fallback: report the browser
         # outcome (browser unavailable, login wall, or failed quality) instead
         # of returning an earlier chrome result or spending on external APIs.
@@ -759,17 +749,7 @@ async def _extract_url_unpersisted(
                     "residential", extract_residential, url, domain=domain or ""
                 )
                 if res_result.text and not res_result.error:
-                    passed, r_reason = _run_quality_gate(
-                        res_result.text,
-                        url,
-                        "residential",
-                        content_type=content_type,
-                    )
-                    res_result.quality_passed = passed
-                    res_result.quality_reason = r_reason if not passed else None
-                    record_quality_outcome(res_result, passed, r_reason)
-                    res_result.extractors_tried = list(extractors_tried)
-                    if passed:
+                    if passes_quality(res_result, "residential"):
                         track_quality_pass(res_result)
                         res_result.completeness_result = assess_completeness(res_result.text, url)
                         if not _should_continue_for_completeness(res_result, step=6):
@@ -791,25 +771,12 @@ async def _extract_url_unpersisted(
             result = await run_attempt(
                 "auth", extract_authenticated, url, domain
             )
-            if result and result.text and not result.error:
-                passed, reason = _run_quality_gate(
-                    result.text,
-                    url,
-                    "auth",
-                    content_type=content_type,
-                )
-                result.quality_passed = passed
-                result.quality_reason = reason if not passed else None
-                record_quality_outcome(result, passed, reason)
-                result.extractors_tried = list(extractors_tried)
-                if passed:
-                    track_quality_pass(result)
-                    result.completeness_result = assess_completeness(result.text, url)
-                    if not _should_continue_for_completeness(result, step=1):
-                        logger.info("Extracted %s via auth (%d words)", url[:60], result.word_count)
-                        if allow_legacy_cache_writes:
-                            _cache.put(cache_key, result)
-                        return result
+            if passes_quality(result, "auth"):
+                track_quality_pass(result)
+                result.completeness_result = assess_completeness(result.text, url)
+                if not _should_continue_for_completeness(result, step=1):
+                    logger.info("Extracted %s via auth (%d words)", url[:60], result.word_count)
+                    return result
         except Exception as e:
             logger.warning("Auth extraction failed for %s: %s", url[:60], e)
 
@@ -817,11 +784,9 @@ async def _extract_url_unpersisted(
     if use_residential_early and res_policy != "off":
         res_res = await run_residential_step()
         if res_res:
-            if allow_legacy_cache_writes:
-                _cache.put(cache_key, res_res)
             return res_res
 
-    # Local Extractors (Steps 2-5)
+    # Fast HTTP and HTML parsing, then the browser tier.
     for step_num, step_name, static_extractor in [
         (2, "trafilatura", _extract_trafilatura),
         (3, "crawl4ai", None),
@@ -840,25 +805,12 @@ async def _extract_url_unpersisted(
                 from argus.extraction.playwright_extractor import extract_playwright as current_extractor
 
             result = await run_attempt(step_name, current_extractor, url)
-            if result.text and not result.error:
-                passed, reason = _run_quality_gate(
-                    result.text,
-                    url,
-                    step_name,
-                    content_type=content_type,
-                )
-                result.quality_passed = passed
-                result.quality_reason = reason if not passed else None
-                record_quality_outcome(result, passed, reason)
-                result.extractors_tried = list(extractors_tried)
-                if passed:
-                    track_quality_pass(result)
-                    result.completeness_result = assess_completeness(result.text, url)
-                    if not _should_continue_for_completeness(result, step=step_num):
-                        logger.info("Extracted %s via %s (%d words)", url[:60], step_name, result.word_count)
-                        if allow_legacy_cache_writes:
-                            _cache.put(cache_key, result)
-                        return result
+            if passes_quality(result, step_name):
+                track_quality_pass(result)
+                result.completeness_result = assess_completeness(result.text, url)
+                if not _should_continue_for_completeness(result, step=step_num):
+                    logger.info("Extracted %s via %s (%d words)", url[:60], step_name, result.word_count)
+                    return result
         except Exception as e:
             logger.warning("%s failed for %s: %s", step_name.capitalize(), url[:60], e)
 
@@ -866,11 +818,9 @@ async def _extract_url_unpersisted(
     if not use_residential_early and res_policy != "off":
         res_res = await run_residential_step()
         if res_res:
-            if allow_legacy_cache_writes:
-                _cache.put(cache_key, res_res)
             return res_res
 
-    # External APIs (Steps 7-10)
+    # Policy-gated alternatives to local acquisition.
     external_steps = [
         (7, "jina", _extract_jina),
         (8, "valyu_contents", None),
@@ -878,132 +828,16 @@ async def _extract_url_unpersisted(
         (10, "you_contents", None),
     ]
 
-    for step_num, step_name, static_extractor in external_steps:
-        reason = external_policy_reason(step_name)
-        # For archive_ingest mode, we try archive recovery before paid APIs
-        if mode == "archive_ingest" and step_num == 7:
-            # We'll come back to paid APIs if archives fail
-            if reason is not None:
-                record_policy_skip(step_name, reason)
-            break
-        if reason is not None:
-            record_policy_skip(step_name, reason)
-            continue
-
-        try:
-            current_extractor = static_extractor
-            if step_name == "valyu_contents":
-                from argus.extraction.valyu_extractor import extract_valyu_contents as current_extractor
-            elif step_name == "firecrawl":
-                from argus.extraction.firecrawl_extractor import extract_firecrawl as current_extractor
-            elif step_name == "you_contents":
-                if os.getenv("ARGUS_YOU_CONTENTS_ENABLED", "").lower() not in ("1", "true"):
-                    continue
-                from argus.extraction.you_extractor import extract_you_contents as current_extractor
-
-            reservation = reserve_paid_step(step_name)
-            if reservation is not None and not reservation.allowed:
-                record_policy_skip(
-                    step_name,
-                    (
-                        reservation.failure.code.value
-                        if reservation.failure is not None
-                        else "spend_denied"
-                    ),
-                )
-                if reservation.failure is not None:
-                    causal_failures.append(reservation.failure)
-                continue
-            if reservation is not None:
-                result = await run_attempt(
-                    step_name,
-                    invoke_paid_step,
-                    reservation,
-                    current_extractor,
-                    url,
-                )
-            else:
-                result = await run_attempt(step_name, current_extractor, url)
-            if result is not None and result.failure is not None:
-                causal_failures.append(result.failure)
-            if result.text and not result.error:
-                passed, reason = _run_quality_gate(
-                    result.text,
-                    url,
-                    step_name,
-                    content_type=content_type,
-                )
-                result.quality_passed = passed
-                result.quality_reason = reason if not passed else None
-                record_quality_outcome(result, passed, reason)
-                result.extractors_tried = list(extractors_tried)
-                if passed:
-                    track_quality_pass(result)
-                    result.completeness_result = assess_completeness(result.text, url)
-                    if step_name == "jina":
-                        _track_jina_usage(result.word_count)
-                    if not _should_continue_for_completeness(result, step=step_num):
-                        logger.info("Extracted %s via %s (%d words)", url[:60], step_name, result.word_count)
-                        if allow_legacy_cache_writes:
-                            _cache.put(cache_key, result)
-                        return result
-        except Exception as e:
-            logger.warning("%s failed for %s: %s", step_name.capitalize(), url[:60], e)
-
-    # Step 11 & 12: Existing-archive recovery. External archive creation is a
-    # separate explicitly authorized operation and is never part of this chain.
-    for step_num, step_name, extractor_func in [
-        (11, "wayback", None),
-        (12, "archive_is", None),
-    ]:
-        try:
-            if step_name == "wayback":
-                from argus.extraction.wayback_extractor import extract_wayback as extractor_func
-            elif step_name == "archive_is":
-                from argus.extraction.archive_extractor import extract_archive_is as extractor_func
-
-            result = await run_attempt(step_name, extractor_func, url)
-            if result.text and not result.error:
-                passed, reason = _run_quality_gate(
-                    result.text,
-                    url,
-                    step_name,
-                    content_type=content_type,
-                )
-                result.quality_passed = passed
-                result.quality_reason = reason if not passed else None
-                record_quality_outcome(result, passed, reason)
-                result.extractors_tried = list(extractors_tried)
-                if passed:
-                    result.completeness_result = assess_completeness(result.text, url)
-                    # A short or still-incomplete archive copy must not hide a
-                    # quality-passed page already in hand (#277).
-                    if _archive_replaces_quality_result(result, best_quality_result):
-                        track_quality_pass(result)
-                        logger.info(
-                            "Extracted %s via %s (%d words)",
-                            url[:60],
-                            step_name,
-                            result.word_count,
-                        )
-                        if allow_legacy_cache_writes:
-                            _cache.put(cache_key, result)
-                        return result
-        except Exception as e:
-            logger.warning("%s failed for %s: %s", step_name.capitalize(), url[:60], e)
-
-    # If archive_ingest and we haven't tried paid APIs yet, try them now
-    if mode == "archive_ingest":
+    async def run_external_extractors() -> ExtractedContent | None:
         for step_num, step_name, static_extractor in external_steps:
             reason = external_policy_reason(step_name)
             if reason is not None:
                 record_policy_skip(step_name, reason)
                 continue
+
             try:
                 current_extractor = static_extractor
-                if step_name == "jina":
-                    current_extractor = _extract_jina
-                elif step_name == "valyu_contents":
+                if step_name == "valyu_contents":
                     from argus.extraction.valyu_extractor import extract_valyu_contents as current_extractor
                 elif step_name == "firecrawl":
                     from argus.extraction.firecrawl_extractor import extract_firecrawl as current_extractor
@@ -1037,29 +871,62 @@ async def _extract_url_unpersisted(
                     result = await run_attempt(step_name, current_extractor, url)
                 if result is not None and result.failure is not None:
                     causal_failures.append(result.failure)
-                if result.text and not result.error:
-                    passed, reason = _run_quality_gate(
-                        result.text,
-                        url,
-                        step_name,
-                        content_type=content_type,
-                    )
-                    result.quality_passed = passed
-                    result.quality_reason = reason if not passed else None
-                    record_quality_outcome(result, passed, reason)
-                    result.extractors_tried = list(extractors_tried)
-                    if passed:
-                        track_quality_pass(result)
-                        result.completeness_result = assess_completeness(result.text, url)
-                        if step_name == "jina":
-                            _track_jina_usage(result.word_count)
-                        if not _should_continue_for_completeness(result, step=step_num):
-                            logger.info("Extracted %s via %s (%d words)", url[:60], step_name, result.word_count)
-                            if allow_legacy_cache_writes:
-                                _cache.put(cache_key, result)
-                            return result
+                if passes_quality(result, step_name):
+                    track_quality_pass(result)
+                    result.completeness_result = assess_completeness(result.text, url)
+                    if step_name == "jina":
+                        _track_jina_usage(result.word_count)
+                    if not _should_continue_for_completeness(result, step=step_num):
+                        logger.info("Extracted %s via %s (%d words)", url[:60], step_name, result.word_count)
+                        return result
             except Exception as e:
                 logger.warning("%s failed for %s: %s", step_name.capitalize(), url[:60], e)
+
+        return None
+
+    if mode == "archive_ingest":
+        # Preserve the first policy skip in the attempt trace before archive lookup.
+        reason = external_policy_reason("jina")
+        if reason is not None:
+            record_policy_skip("jina", reason)
+    else:
+        external_result = await run_external_extractors()
+        if external_result is not None:
+            return external_result
+
+    # Archive tier. External archive creation is a
+    # separate explicitly authorized operation and is never part of this chain.
+    for step_num, step_name, extractor_func in [
+        (11, "wayback", None),
+        (12, "archive_is", None),
+    ]:
+        try:
+            if step_name == "wayback":
+                from argus.extraction.wayback_extractor import extract_wayback as extractor_func
+            elif step_name == "archive_is":
+                from argus.extraction.archive_extractor import extract_archive_is as extractor_func
+
+            result = await run_attempt(step_name, extractor_func, url)
+            if passes_quality(result, step_name):
+                result.completeness_result = assess_completeness(result.text, url)
+                # A short or still-incomplete archive copy must not hide a
+                # quality-passed page already in hand (#277).
+                if _archive_replaces_quality_result(result, best_quality_result):
+                    track_quality_pass(result)
+                    logger.info(
+                        "Extracted %s via %s (%d words)",
+                        url[:60],
+                        step_name,
+                        result.word_count,
+                    )
+                    return result
+        except Exception as e:
+            logger.warning("%s failed for %s: %s", step_name.capitalize(), url[:60], e)
+
+    if mode == "archive_ingest":
+        external_result = await run_external_extractors()
+        if external_result is not None:
+            return external_result
 
     # A quality-passed result may have triggered completeness fallbacks. If none
     # recovered a more complete page, preserve that quality decision rather
@@ -1069,8 +936,6 @@ async def _extract_url_unpersisted(
         best_quality_result.quality_reason = None
         best_quality_result.extractors_tried = extractors_tried
         best_quality_result.attempts = list(attempts)
-        if allow_legacy_cache_writes:
-            _cache.put(cache_key, best_quality_result)
         logger.warning(
             "Completeness fallbacks exhausted for %s, returning valid incomplete "
             "content (%d words via %s)",
@@ -1088,8 +953,6 @@ async def _extract_url_unpersisted(
         best_result.attempts = list(attempts)
         if best_result.text and best_result.completeness_result is None:
             best_result.completeness_result = assess_completeness(best_result.text, url)
-        if allow_legacy_cache_writes:
-            _cache.put(cache_key, best_result)
         logger.warning(
             "All quality gates failed for %s, returning best (%d words via %s)",
             url[:60], best_result.word_count, best_result.extractor,
@@ -1195,10 +1058,6 @@ async def extract_url(
         "mode": mode,
         "free_only": free_only,
         "allow_legacy_cache": not use_evidence_authority,
-        # Defer legacy cache publication until the extraction ledger accepts
-        # the result.  A failed persistence write must not leave an artifact
-        # that appears durable on the next request.
-        "allow_legacy_cache_writes": False,
         "caller": caller,
         "request_id": request_id,
         "operation_id": operation_id,
@@ -1258,6 +1117,7 @@ async def extract_url(
         latency_ms=round((time.perf_counter() - started) * 1000),
     )
     result.extraction_run_id = receipt.extraction_run_id
+    # Publish only after the ledger accepts the result.
     _cache.put(_legacy_cache_key(url, content_type), result)
     return result
 
