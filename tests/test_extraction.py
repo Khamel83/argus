@@ -10,7 +10,7 @@ from argus.extraction.rate_limit import DomainRateLimiter
 
 
 @pytest.mark.asyncio
-async def test_evidence_extraction_does_not_publish_legacy_cache(monkeypatch):
+async def test_unpersisted_extraction_does_not_publish_legacy_cache(monkeypatch):
     from unittest.mock import AsyncMock, MagicMock
 
     from argus.extraction import extractor as extraction_module
@@ -32,11 +32,31 @@ async def test_evidence_extraction_does_not_publish_legacy_cache(monkeypatch):
     result = await extraction_module._extract_url_unpersisted(
         extracted.url,
         allow_legacy_cache=False,
-        allow_legacy_cache_writes=False,
     )
 
     assert result.text == extracted.text
     legacy_put.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_legacy_extraction_does_not_cache_after_failed_persistence(monkeypatch):
+    from argus.extraction import extractor as extraction_module
+
+    url = "https://example.com/persistence-failed"
+    extracted = ExtractedContent(url=url, text="Extracted article content.")
+    monkeypatch.setattr(
+        extraction_module, "_extract_url_unpersisted", AsyncMock(return_value=extracted)
+    )
+    cache_put = MagicMock()
+    monkeypatch.setattr(extraction_module._cache, "put", cache_put)
+    repository = MagicMock()
+    repository.record_extraction.side_effect = RuntimeError("ledger unavailable")
+
+    with pytest.raises(RuntimeError, match="ledger unavailable"):
+        await extraction_module.extract_url(url, repository=repository)
+
+    repository.record_extraction.assert_called_once()
+    cache_put.assert_not_called()
 
 
 class TestExtractionModels:
@@ -622,7 +642,8 @@ class TestExtractUrl:
         assert result.attempts[0].failure_summary
 
     @pytest.mark.asyncio
-    async def test_enabled_extraction_chain_order(self, mock_chain, monkeypatch):
+    @pytest.mark.parametrize("mode", ["default", "archive_ingest"])
+    async def test_enabled_extraction_chain_order(self, mock_chain, monkeypatch, mode):
         from argus.extraction.extractor import extract_url, _cache, _domain_limiter
 
         monkeypatch.setenv("ARGUS_CRAWL4AI_ENABLED", "true")
@@ -633,22 +654,17 @@ class TestExtractUrl:
         _cache.clear()
         _domain_limiter.clear()
 
-        result = await extract_url("https://example.com", domain="nytimes.com")
+        result = await extract_url("https://example.com", domain="nytimes.com", mode=mode)
 
-        assert result.extractors_tried == [
-            "auth",
-            "trafilatura",
-            "crawl4ai",
-            "obscura",
-            "playwright",
-            "residential",
-            "jina",
-            "valyu_contents",
-            "firecrawl",
-            "you_contents",
-            "wayback",
-            "archive_is",
-        ]
+        local = ["trafilatura", "crawl4ai", "obscura", "playwright"]
+        external = ["jina", "valyu_contents", "firecrawl", "you_contents"]
+        archives = ["wayback", "archive_is"]
+        if mode == "default":
+            expected = ["auth", *local, "residential", *external, *archives]
+        else:
+            expected = ["auth", "residential", *local, *archives, *external]
+        assert result.extractors_tried == expected
+        assert [attempt.extractor for attempt in result.attempts] == expected
 
     @pytest.mark.asyncio
     async def test_free_only_skips_billable_extractors_before_call(
@@ -672,7 +688,6 @@ class TestExtractUrl:
             "https://example.com/free-only",
             free_only=True,
             allow_legacy_cache=False,
-            allow_legacy_cache_writes=False,
         )
 
         assert result.error is not None
@@ -759,7 +774,6 @@ class TestExtractUrl:
         await _extract_url_unpersisted(
             "https://example.com/jina-disabled",
             allow_legacy_cache=False,
-            allow_legacy_cache_writes=False,
         )
 
         assert mock_chain["jina"].await_count == 0
