@@ -171,6 +171,18 @@ def test_v2_canonical_failure_exits_one_and_keeps_json_stdout_exact(monkeypatch)
     assert [kind for kind, _ in authority.calls] == ["discover", "post-v2"]
 
 
+def test_cli_rejects_malformed_injected_v2_response_without_retry(monkeypatch):
+    envelope = _envelope()
+    envelope["result"] = None
+    authority = _Authority(_Selection("2.0", "/api/v2", "ready"), envelope)
+
+    result = _invoke(monkeypatch, authority, ["search", "-q", "malformed", "--json"])
+
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["outcome"] == "unready"
+    assert [kind for kind, _ in authority.calls] == ["discover", "post-v2"]
+
+
 def test_human_v2_output_keeps_results_and_adds_evidence_labels(monkeypatch):
     authority = _Authority(_Selection("2.0", "/api/v2", "ready"), _envelope())
 

@@ -238,6 +238,7 @@ async def request_retrieval(
                 response = await client.request_v2(
                     f"/api/v2{route}", payload=payload, token=token
                 )
+                validate_v2_envelope(response)
                 return "v2", response
             except Exception as error:
                 envelope = getattr(error, "envelope", None)
