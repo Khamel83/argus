@@ -4,8 +4,6 @@ API: https://www.searchapi.io/api/v1/search?engine=google
 """
 
 import time
-from typing import List
-from urllib.parse import urlparse
 
 import httpx  # noqa: F401 - explicit compatibility seam for adapter tests
 
@@ -14,7 +12,6 @@ from argus.logging import get_logger
 from argus.models import (
     ProviderName,
     ProviderStatus,
-    SearchResult,
     SearchQuery,
 )
 from argus.providers.base import BaseProvider
@@ -91,28 +88,3 @@ class SearchApiProvider(BaseProvider):
                 request_evidence=request_evidence,
                 observed_status=self._response_status(resp),
             )
-
-    def _normalize(self, data: dict, max_results: int) -> List[SearchResult]:
-        raw_results = data.get("organic_results") or data.get("organic") or []
-        results = []
-        for i, item in enumerate(raw_results[:max_results]):
-            url = item.get("link") or item.get("url") or ""
-            if not url:
-                continue
-            results.append(
-                SearchResult(
-                    url=url,
-                    title=item.get("title", ""),
-                    snippet=item.get("snippet") or item.get("description", ""),
-                    domain=urlparse(url).netloc,
-                    provider=self.name,
-                    score=0.0,
-                    raw_rank=item.get("position", i),
-                    metadata={
-                        "position": item.get("position", i),
-                        "displayed_link": item.get("displayed_link", ""),
-                        "date": item.get("date", ""),
-                    },
-                )
-            )
-        return results

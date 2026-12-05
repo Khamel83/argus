@@ -91,6 +91,29 @@ def test_production_broker_never_opens_legacy_sqlite_budget_store(
     assert broker.budget_tracker._store is None
 
 
+def test_broker_sets_each_positive_configured_budget_once(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from argus.broker.budgets import BudgetTracker
+    from argus.broker.router import SearchBroker
+
+    monkeypatch.setenv("ARGUS_BRAVE_MONTHLY_BUDGET_USD", "12.5")
+    tracker = BudgetTracker()
+    set_budget = MagicMock(wraps=tracker.set_budget)
+    monkeypatch.setattr(tracker, "set_budget", set_budget)
+
+    broker = SearchBroker(
+        providers={}, budget_tracker=tracker, spend_repository=MagicMock()
+    )
+
+    brave_calls = [
+        call for call in set_budget.call_args_list if call.args[0] == ProviderName.BRAVE
+    ]
+    assert len(brave_calls) == 1
+    assert brave_calls[0].args == (ProviderName.BRAVE, 12.5)
+    assert broker.budget_tracker.get_budget_limit(ProviderName.BRAVE) == 12.5
+
+
 @pytest.mark.asyncio
 async def test_accepted_search_cache_hit_gets_fresh_durable_receipt(tmp_path):
     from unittest.mock import MagicMock

@@ -9,7 +9,6 @@ Get a key at https://developer.wolframalpha.com/
 """
 
 import time
-from urllib.parse import urlparse
 
 import httpx  # noqa: F401 - explicit compatibility seam for adapter tests
 
@@ -142,10 +141,3 @@ class WolframProvider(BaseProvider):
                 request_evidence=request_evidence,
                 observed_status=self._response_status(resp),
             )
-
-    @staticmethod
-    def _extract_domain(url: str) -> str:
-        try:
-            return urlparse(url).netloc
-        except Exception:
-            return ""

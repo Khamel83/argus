@@ -5,7 +5,6 @@ Self-hosted metasearch — the free local provider floor.
 """
 
 import time
-from typing import List
 
 import httpx  # noqa: F401 - explicit compatibility seam for adapter tests
 
@@ -14,7 +13,6 @@ from argus.logging import get_logger
 from argus.models import (
     ProviderName,
     ProviderStatus,
-    SearchResult,
     SearchQuery,
 )
 from argus.providers.base import BaseProvider
@@ -105,42 +103,3 @@ class SearXNGProvider(BaseProvider):
                 request_evidence=request_evidence,
                 observed_status=self._response_status(resp),
             )
-
-    def _normalize(
-        self, raw_results: list, egress: str = "unknown", machine: str = None
-    ) -> List[SearchResult]:
-        results = []
-        for i, item in enumerate(raw_results):
-            url = item.get("url") or ""
-            if not url:
-                continue
-            res = SearchResult(
-                url=url,
-                title=item.get("title", ""),
-                snippet=item.get("content", ""),
-                domain=self._extract_domain(url),
-                provider=self.name,
-                score=item.get("score", 0.0),
-                raw_rank=i,
-                metadata={
-                    "engines": item.get("engines", []),
-                    "engine": item.get("engine", ""),
-                    "published_date": item.get("publishedDate"),
-                    "author": item.get("author", ""),
-                    "category": item.get("category", ""),
-                    "egress": egress,
-                },
-            )
-            if machine:
-                res.metadata["machine"] = machine
-            results.append(res)
-        return results
-
-    @staticmethod
-    def _extract_domain(url: str) -> str:
-        try:
-            from urllib.parse import urlparse
-
-            return urlparse(url).netloc
-        except Exception:
-            return ""

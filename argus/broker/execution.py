@@ -100,10 +100,6 @@ _COST_ESTIMATES = {
     ProviderName.SEARCHAPI: 1.0,
 }
 
-# Tier 0 providers are always queried — free and unlimited.
-_TIER_0_PROVIDERS = {p for p, t in PROVIDER_TIERS.items() if t == 0}
-
-
 def conservative_charge_estimate(
     provider: ProviderName,
     query: SearchQuery,
@@ -202,12 +198,9 @@ class ProviderExecutor:
         readiness_service: ProviderReadinessService | None = None,
     ):
         self._providers = providers
-        self._health = health_tracker
-        self._budgets = budget_tracker
         self._reachability = reachability or ReachabilityMatrix()
         self._egress_nodes = egress_nodes or {}
         self._caller_tier_caps = dict(caller_tier_caps or {})
-        self._spend = spend_repository
         self._monotonic = monotonic
         self._node_config = node_config or NodeConfig()
         self._readiness = readiness_service or (
@@ -220,13 +213,6 @@ class ProviderExecutor:
                 monotonic=monotonic,
             )
         )
-
-    def _should_query_paid(
-        self, provider: ProviderName, tier: int
-    ) -> tuple[bool, str]:
-        """Compatibility projection; readiness remains the decision owner."""
-        allowed, reason, *_ = self._readiness.paid_pacing(provider)
-        return allowed, reason
 
     async def execute(
         self,
@@ -291,7 +277,6 @@ class ProviderExecutor:
                 probe_release_identity = f"argus-{source_revision}"
 
         ordered = [p for p in provider_order if p != ProviderName.CACHE]
-        total_results_so_far = 0
 
         for index, pname in enumerate(ordered):
             provider = self._providers.get(pname)
@@ -444,7 +429,6 @@ class ProviderExecutor:
                     )
                     live_providers_used += 1
                     provider_results[pname.value] = results
-                    total_results_so_far += len(results)
                 else:
                     self._readiness.record_legacy_outcome(
                         pname,
@@ -585,7 +569,6 @@ class ProviderExecutor:
             if trace.status == "success":
                 live_providers_used += 1
                 provider_results[pname.value] = results
-                total_results_so_far += len(results)
 
         return ProviderExecutionOutcome(
             traces=traces,

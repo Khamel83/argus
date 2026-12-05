@@ -165,22 +165,6 @@ class SearchBroker:
             session_store=session_store
         )
 
-        budget_map = {
-            ProviderName.BRAVE: self._config.brave.monthly_budget_usd,
-            ProviderName.SERPER: self._config.serper.monthly_budget_usd,
-            ProviderName.TAVILY: self._config.tavily.monthly_budget_usd,
-            ProviderName.EXA: self._config.exa.monthly_budget_usd,
-            ProviderName.SEARCHAPI: self._config.searchapi.monthly_budget_usd,
-            ProviderName.YOU: self._config.you.monthly_budget_usd,
-            ProviderName.PARALLEL: self._config.parallel.monthly_budget_usd,
-            ProviderName.LINKUP: self._config.linkup.monthly_budget_usd,
-            ProviderName.VALYU: self._config.valyu.monthly_budget_usd,
-            ProviderName.WOLFRAM: self._config.wolfram.monthly_budget_usd,
-        }
-        for pname, budget in budget_map.items():
-            if budget > 0:
-                self._budgets.set_budget(pname, budget)
-
     @property
     def cache(self) -> SearchCache:
         return self._cache

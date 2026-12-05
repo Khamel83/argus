@@ -6,7 +6,6 @@ Proprietary index with token-dense excerpts.
 """
 
 import time
-from typing import List
 
 import httpx  # noqa: F401 - explicit compatibility seam for adapter tests
 
@@ -15,7 +14,6 @@ from argus.logging import get_logger
 from argus.models import (
     ProviderName,
     ProviderStatus,
-    SearchResult,
     SearchQuery,
 )
 from argus.providers.base import BaseProvider
@@ -103,31 +101,3 @@ class ParallelProvider(BaseProvider):
                 request_evidence=request_evidence,
                 observed_status=self._response_status(resp),
             )
-
-    def _normalize(self, raw_results: list) -> List[SearchResult]:
-        results = []
-        for i, item in enumerate(raw_results):
-            url = item.get("url") or ""
-            if not url:
-                continue
-            results.append(
-                SearchResult(
-                    url=url,
-                    title=item.get("title", ""),
-                    snippet=item.get("excerpt", "") or item.get("snippet", ""),
-                    domain=self._extract_domain(url),
-                    provider=self.name,
-                    score=0.0,
-                    raw_rank=i,
-                )
-            )
-        return results
-
-    @staticmethod
-    def _extract_domain(url: str) -> str:
-        try:
-            from urllib.parse import urlparse
-
-            return urlparse(url).netloc
-        except Exception:
-            return ""

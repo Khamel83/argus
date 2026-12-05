@@ -5,7 +5,7 @@
     "brave": {
       "attestation": {
         "adapter_class": "BraveProvider",
-        "adapter_code_sha256": "eb0024ee56e9282f7baef906bdadc1f90ea4ed6168f35cbb32e9fb61ec4b27ad",
+        "adapter_code_sha256": "48a475a9a2e387329ef809221180ef3982b399f1c851fc10dae43217c1e6f68d",
         "adapter_identity_sha256": "f618e5554eb18584420bdf05335f08b18267a38aeb7d87a5bf6d1013f95d27a1",
         "adapter_module": "argus.providers.brave",
         "fixture_case_digest": "b08701f74543fce89b7e33b4e20130e4f884e70038a8bb2ad4760c0f9cd2c7b6",
@@ -32,12 +32,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:c3ea9dc7df7cf1ace781cdf3a2ed6c8b9bfc1ff0de9f7e20"
+      "evidence_ref": "attestation:f014452d14e959795b8a7301021dae9fac914db7bf6254db"
     },
     "duckduckgo": {
       "attestation": {
         "adapter_class": "DuckDuckGoProvider",
-        "adapter_code_sha256": "0047d2cf3b804d7b07a814b8082dd2e6a3bf016e911bdd7e88c11dc22caa8b76",
+        "adapter_code_sha256": "d0de4aef875b3b20fbf5ea96e1647a678a63543b003d663a63be446b1e5f7ed1",
         "adapter_identity_sha256": "5de5f057e8f7a8074891c384fffced0631943bd5759de1224ad99744250d5765",
         "adapter_module": "argus.providers.duckduckgo",
         "fixture_case_digest": "b9c4a4c3671d41ff65f6167d2e86c96c221f6488952895b709b373dc6973ec24",
@@ -64,12 +64,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:49f3a633cf65676cc331fe85e9979e8d885235b89e1f7c98"
+      "evidence_ref": "attestation:bc252384b1c1a9820c789938abc134be037a626c25b5b1aa"
     },
     "exa": {
       "attestation": {
         "adapter_class": "ExaProvider",
-        "adapter_code_sha256": "9d0234d70266106e8f6a3ae56d8206c4676031b21cd84ca06df211d96e3bb65a",
+        "adapter_code_sha256": "a9847aa91f1ed27aa39ab432c6ea40af63646799ba83a721c95f750ecc5d4885",
         "adapter_identity_sha256": "06c0833280ea3fcbca9c209ec44512efbfd15803f471237bdca2a4603e5bb534",
         "adapter_module": "argus.providers.exa",
         "fixture_case_digest": "e2cbff9c53cb49295c194e08d147facb4f5e6b43d8c1d01fc879b70320d623c9",
@@ -96,12 +96,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:86bd9bafb5eb374621cb04d3f637c32fdd1b64226ad9cf5c"
+      "evidence_ref": "attestation:ea0e375d13a2f1bc65557e98a40d7cd4aa0ca042d21f987b"
     },
     "github": {
       "attestation": {
         "adapter_class": "GitHubProvider",
-        "adapter_code_sha256": "55c2ab6471a52a6745abc6348c51f4f69a80ed217de0cbbe0ddf3d20d3be7f33",
+        "adapter_code_sha256": "5d1ca5189b42d4c5d7b1dc55d5b56550ede12a2fca7c2c05eaddbcbb6da313c3",
         "adapter_identity_sha256": "606f89d9960dba93273d6662da31700076d04101b48ac6f527f6b967c19f047b",
         "adapter_module": "argus.providers.github",
         "fixture_case_digest": "42345eb34a7728bb38136cbd258f56dbbe98594d076fb6169a5b5987c6a44ed3",
@@ -128,12 +128,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:0da54ace7a53c42ced54c793fbf14ae2bd84d82872651e99"
+      "evidence_ref": "attestation:c503ce0e0a90ffd8eefe8f8a65e4e6eb298e2fae09f65758"
     },
     "linkup": {
       "attestation": {
         "adapter_class": "LinkupProvider",
-        "adapter_code_sha256": "1935148e4946d3ef448ba81327f38fbc7471c7401439317336fceee137b6c38e",
+        "adapter_code_sha256": "0f4f5810656c227d9671ed0e61bcc5eaaede78fabbb71db2b8133b40adf044e7",
         "adapter_identity_sha256": "1c8715b40c1b4ad5a33e0f754d86d598bec19d6796c00a343bd6271c6b3629f2",
         "adapter_module": "argus.providers.linkup",
         "fixture_case_digest": "d2dd68bfe1537ca8f6d733b5a1e5fcd6ad6e2ea31cb500e5d70d07899fc4c913",
@@ -160,12 +160,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:d395a565e2f72315262043cb6cd11294057292485058cb2e"
+      "evidence_ref": "attestation:6a9ef8506ed9b2078cff65f59a9ea556cc2064576aff39b9"
     },
     "parallel": {
       "attestation": {
         "adapter_class": "ParallelProvider",
-        "adapter_code_sha256": "fe0bb82f82f97466ade4aa002c41630347b3c95291443da6f1589d3aab9fcbec",
+        "adapter_code_sha256": "13a5fde2efe0cd2b4309e53a28320297bf8e9b21050ec68a082d3e1bfd7b1206",
         "adapter_identity_sha256": "9b8de56ece03d34dbc6a972a3f01609439a7e759752570d415c701a408d88445",
         "adapter_module": "argus.providers.parallel",
         "fixture_case_digest": "fce2deacfdee9dde30391933db2c58619168792964ca5659834c960147d24921",
@@ -192,12 +192,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:3e14d39cc3e7ab46809408154ec0276c2c53868548c876eb"
+      "evidence_ref": "attestation:fad5d3f5acfc451e0f8787772096a74a54cae46a9df5fc61"
     },
     "searchapi": {
       "attestation": {
         "adapter_class": "SearchApiProvider",
-        "adapter_code_sha256": "28230a9672fb049a1b05b4c217db953c6551ee6b7b16a6e4ba79266e31b77f23",
+        "adapter_code_sha256": "87b2f2bef83e476a9b7ae5712731c1b12def8c53ebd5ccf230c3b435d44afb34",
         "adapter_identity_sha256": "368d87fa7fe72c08c06f8079bb4c530736710b60cbe5e8453ff0dd04228049ba",
         "adapter_module": "argus.providers.searchapi",
         "fixture_case_digest": "53269f605bd36b10f29f468718afec382e73aac7fcd964a5bcdc54bbd8a219d6",
@@ -224,12 +224,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:9f706f0e4a4f85a76b86d66dc704ee0774670189ded73b6a"
+      "evidence_ref": "attestation:e41dce0389a3e0fac47b1aad5dcc2c8cbb17076636f5fbf6"
     },
     "searxng": {
       "attestation": {
         "adapter_class": "SearXNGProvider",
-        "adapter_code_sha256": "43c0a70e4ed3f86222844b24933f3eb487ec8ef6157f82cea426d3674dda2766",
+        "adapter_code_sha256": "cdf506fce86b971902719bc46bf2e19f4c071a9e1e79c313c28a32fdb468f948",
         "adapter_identity_sha256": "a078022bc64710abdaff886d9feef2a22bf5caf962f1eda8d221ffb361524c39",
         "adapter_module": "argus.providers.searxng",
         "fixture_case_digest": "69b08fd940b5f64cbccb878a5890a7eb20f80ab5b7d97bc46b9a06220c3ba2f0",
@@ -256,12 +256,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:009fa804449cea5dc9f32ada6e350827e3ad363f8c97fffb"
+      "evidence_ref": "attestation:3298950db67451b2f8c4f2adc5a2454d3714ade14b3ce7df"
     },
     "serper": {
       "attestation": {
         "adapter_class": "SerperProvider",
-        "adapter_code_sha256": "6c42f1678bed02220a48ca2c0b5e655339764d1517ad29d21c13503dca2f78d1",
+        "adapter_code_sha256": "f12f6018d1eddac15e30760beaf23409db621b25b58128e901db54479e9ad5fd",
         "adapter_identity_sha256": "68f175d953d044966153f6f2f06aa16c400133f488cecb0fb518078b66e6ce93",
         "adapter_module": "argus.providers.serper",
         "fixture_case_digest": "75191e9ea47c65ab04ed51c204a592d56dd0c30706cbeed5bb7875fe8e316db3",
@@ -288,12 +288,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:521685bc9701fcd664ac9e365c8be267f01e0432a0c3508b"
+      "evidence_ref": "attestation:ab60d7b64971290d6e8e8f8f3e9581dc7b8f76b6e8b6ad95"
     },
     "tavily": {
       "attestation": {
         "adapter_class": "TavilyProvider",
-        "adapter_code_sha256": "1ca3c28bad84b8bce48bc1ff76068f579f81da6816c747d001401b3be7386091",
+        "adapter_code_sha256": "0f4152e680e5804a4b3ec2f68847599e6d52b981c3efcb7e855007d510285164",
         "adapter_identity_sha256": "e48ef58b5dd8b97bf939fb254dcdbfd09275777fd4ce620f7140aa6f60ac79c0",
         "adapter_module": "argus.providers.tavily",
         "fixture_case_digest": "3363443452f9bb39e02661a3db86d7e29c925af9c92800bf31616f8a770c41e3",
@@ -320,12 +320,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:ab5b3fee1c00c069f63f94411125149262053f9acf707ef4"
+      "evidence_ref": "attestation:ceceae6c366036ed83144ace851378b50d40c226998e43d2"
     },
     "valyu": {
       "attestation": {
         "adapter_class": "ValyuProvider",
-        "adapter_code_sha256": "0130c9b7395efccbd11fec8597716f3c913585ba59a61912341b17c7d6efc4f7",
+        "adapter_code_sha256": "4376713cda66e967226dd1fd1efbdb47ed82da8dd05fbdc3f5caa995268c6bd1",
         "adapter_identity_sha256": "104d0d63837b1d2de62ed3a2c5e6b5205b78a89694911545ab80ba2b77830b56",
         "adapter_module": "argus.providers.valyu",
         "fixture_case_digest": "2932b3ac2c934780e62be10b186c94294495b1418cb4d1f51c743f43bbe31941",
@@ -352,12 +352,12 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:b62cd4919753281355ae5734235a45f027edbc7c63065f66"
+      "evidence_ref": "attestation:0e0ed514e7e901a3dfc3f78aa68783f50bbf0dfb5ad1eb91"
     },
     "wolfram": {
       "attestation": {
         "adapter_class": "WolframProvider",
-        "adapter_code_sha256": "adec55cc259e1c2a3067fc93ac1f8125165f821ec7d29c5154db827eff1c8d12",
+        "adapter_code_sha256": "145c6c7e277664bb4aec148c5ebcfd9b6fc76f51db626122fdc9247b175984eb",
         "adapter_identity_sha256": "c9db27151b86b8eabb2b3d51f86e15b7c37f6176e5a9dcfcda527c66e1a3528e",
         "adapter_module": "argus.providers.wolfram",
         "fixture_case_digest": "e890f320435b49ff877cbf52b6f320a05e868f19bb8d0cb1edd1d02a03654fb4",
@@ -384,7 +384,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:f1f615c805daea7ea948669de05b9e8333ec72c03a88e2aa"
+      "evidence_ref": "attestation:ae1a8cd706710e2f0957e77f476a86c1deb77592eea653b3"
     },
     "yahoo": {
       "attestation": {
@@ -421,7 +421,7 @@
     "you": {
       "attestation": {
         "adapter_class": "YouProvider",
-        "adapter_code_sha256": "bd6d3d22c5f26c0c13baad7f4b053028b900b26c106aae63b15cc2c66a406e58",
+        "adapter_code_sha256": "142cbec4567121fec35dfec38f641ab42024dbd2aeae7da6b97f396da0ecd49f",
         "adapter_identity_sha256": "7d103501c936594b836e66c1eaf2c357a87ba2855c9618b72623c37b6e347d11",
         "adapter_module": "argus.providers.you",
         "fixture_case_digest": "38c30dd56bddf40da148dc3ff318042da1c8b8bb194c6e241018529ad2c4c046",
@@ -448,7 +448,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:69e3e3d4a013781f1778bbaa574cba690310515c96f7a433"
+      "evidence_ref": "attestation:7c1c075b550e0e75f6bef4c96eaa03c096bcd259043f43fd"
     }
   },
   "release_revision": "argus-1.6.5",

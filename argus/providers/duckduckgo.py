@@ -11,14 +11,12 @@ import asyncio
 import importlib.util
 import json
 import sys
-from typing import List
 
 from argus.config import ProviderConfig
 from argus.logging import get_logger
 from argus.models import (
     ProviderName,
     ProviderStatus,
-    SearchResult,
     SearchQuery,
 )
 from argus.providers.base import BaseProvider, ProbeCapability
@@ -201,31 +199,3 @@ class DuckDuckGoProvider(BaseProvider):
             return self._failure_batch(
                 error, started_at=start, request_evidence=request_evidence
             )
-
-    def _normalize(self, raw_results: list) -> List[SearchResult]:
-        results = []
-        for i, item in enumerate(raw_results):
-            url = item.get("href", "")
-            if not url:
-                continue
-            results.append(
-                SearchResult(
-                    url=url,
-                    title=item.get("title", ""),
-                    snippet=item.get("body", ""),
-                    domain=self._extract_domain(url),
-                    provider=self.name,
-                    score=0.0,
-                    raw_rank=i,
-                )
-            )
-        return results
-
-    @staticmethod
-    def _extract_domain(url: str) -> str:
-        try:
-            from urllib.parse import urlparse
-
-            return urlparse(url).netloc
-        except Exception:
-            return ""
