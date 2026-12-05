@@ -58,6 +58,62 @@ assert not any(
     assert result.returncode == 0, result.stderr or result.stdout
 
 
+@pytest.mark.asyncio
+async def test_retrieval_adapters_submit_one_request_with_their_scoped_token():
+    import json
+
+    import httpx
+
+    from argus.authority import AuthorityClientConfig, HttpAuthorityClient, request_retrieval
+    from argus.cli.main import _negotiated_http_request
+    from argus.mcp.capabilities import ContractSelection
+    from argus.mcp.http_adapter import HttpMcpAdapter
+
+    envelope = {
+        "contract_version": "2.0",
+        "outcome": "success",
+        "request_id": "parity-request",
+        "result": {"accepted": True},
+        "error": None,
+    }
+    posts = []
+
+    def respond(request):
+        assert request.method == "POST"
+        posts.append((request.url.path, request.headers["Authorization"], json.loads(request.content)))
+        return httpx.Response(200, json=envelope)
+
+    class ReadyAuthority(HttpAuthorityClient):
+        async def resolve_http_contract(self, deployment_id, clock, *, refresh=False):
+            return ContractSelection("2.0", "/api/v2", "ready")
+
+    authority = ReadyAuthority(
+        AuthorityClientConfig("https://authority.example", "default-token"),
+        transport=httpx.MockTransport(respond),
+    )
+    payload = {
+        "query": "same operation",
+        "mode": "discovery",
+        "max_results": 10,
+        "include_attribution": False,
+        "free_only": False,
+        "caller": "test",
+    }
+
+    assert _negotiated_http_request(authority, "/search", payload) == ("v2", envelope)
+    assert await HttpMcpAdapter(authority).search_web_v2(
+        query=payload["query"], caller_label="test", token="mcp-scoped-token"
+    ) == envelope
+    assert await request_retrieval(
+        authority, "/search", payload, request_id_prefix="sdk", token="sdk-scoped-token"
+    ) == ("v2", envelope)
+    assert posts == [
+        ("/api/v2/search", "Bearer default-token", payload),
+        ("/api/v2/search", "Bearer mcp-scoped-token", payload),
+        ("/api/v2/search", "Bearer sdk-scoped-token", payload),
+    ]
+
+
 class ManualClock:
     def __init__(self):
         self.value = 0.0
@@ -1225,6 +1281,10 @@ def test_network_serve_binds_sdk_app_to_validated_argus_registration(monkeypatch
 
     monkeypatch.setattr("mcp.server.MCPServer", FakeMCPServer)
     monkeypatch.setattr(server, "build_mcp_backend", lambda: object())
+    monkeypatch.setattr(
+        "argus.config.load_config",
+        lambda: pytest.fail("the adapter must not load authority configuration"),
+    )
     monkeypatch.setattr(
         "uvicorn.run",
         lambda app, **kwargs: observed.update({"app": app, "run_kwargs": kwargs}),

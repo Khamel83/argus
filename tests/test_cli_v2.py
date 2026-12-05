@@ -171,6 +171,18 @@ def test_v2_canonical_failure_exits_one_and_keeps_json_stdout_exact(monkeypatch)
     assert [kind for kind, _ in authority.calls] == ["discover", "post-v2"]
 
 
+def test_cli_rejects_malformed_injected_v2_response_without_retry(monkeypatch):
+    envelope = _envelope()
+    envelope["result"] = None
+    authority = _Authority(_Selection("2.0", "/api/v2", "ready"), envelope)
+
+    result = _invoke(monkeypatch, authority, ["search", "-q", "malformed", "--json"])
+
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["outcome"] == "unready"
+    assert [kind for kind, _ in authority.calls] == ["discover", "post-v2"]
+
+
 def test_human_v2_output_keeps_results_and_adds_evidence_labels(monkeypatch):
     authority = _Authority(_Selection("2.0", "/api/v2", "ready"), _envelope())
 
@@ -659,7 +671,7 @@ def test_real_cli_rejects_malformed_or_status_mismatched_execution_envelopes(
         status = 200
 
     requests = []
-    monkeypatch.setattr("argus.cli.main.secrets.token_hex", lambda _n: "deadbeef")
+    monkeypatch.setattr("argus.authority.secrets.token_hex", lambda _n: "deadbeef")
 
     def handler(request):
         requests.append((request.method, request.url.path))
@@ -785,7 +797,7 @@ def test_real_legacy_discovery_preserves_frozen_human_output(
 @pytest.mark.parametrize("capability_body", [b"{", b"[]"])
 def test_real_malformed_discovery_never_posts(monkeypatch, capability_body):
     requests = []
-    monkeypatch.setattr("argus.cli.main.secrets.token_hex", lambda _n: "deadbeef")
+    monkeypatch.setattr("argus.authority.secrets.token_hex", lambda _n: "deadbeef")
 
     def handler(request):
         requests.append((request.method, request.url.path))
@@ -845,7 +857,7 @@ def test_real_unproven_legacy_capability_documents_never_post(monkeypatch, case)
     else:
         document["schema_version"] = "2.0"
     requests = []
-    monkeypatch.setattr("argus.cli.main.secrets.token_hex", lambda _n: "deadbeef")
+    monkeypatch.setattr("argus.authority.secrets.token_hex", lambda _n: "deadbeef")
 
     def handler(request):
         requests.append((request.method, request.url.path))
@@ -869,7 +881,7 @@ def test_real_unproven_legacy_capability_documents_never_post(monkeypatch, case)
 
 def test_real_unavailable_discovery_never_posts(monkeypatch):
     requests = []
-    monkeypatch.setattr("argus.cli.main.secrets.token_hex", lambda _n: "deadbeef")
+    monkeypatch.setattr("argus.authority.secrets.token_hex", lambda _n: "deadbeef")
 
     def handler(request):
         requests.append((request.method, request.url.path))
@@ -890,7 +902,7 @@ def test_real_unavailable_discovery_never_posts(monkeypatch):
 
 def test_real_v2_execution_exception_never_retries_v1(monkeypatch):
     requests = []
-    monkeypatch.setattr("argus.cli.main.secrets.token_hex", lambda _n: "deadbeef")
+    monkeypatch.setattr("argus.authority.secrets.token_hex", lambda _n: "deadbeef")
 
     def handler(request):
         requests.append((request.method, request.url.path))
@@ -978,7 +990,7 @@ def test_actual_cli_enforces_the_11_mib_response_bound(monkeypatch, offset):
     encoded = json.dumps(envelope, separators=(",", ":")).encode()
     stream = _ChunkStream([encoded[:1024], encoded[1024:]])
     requests = []
-    monkeypatch.setattr("argus.cli.main.secrets.token_hex", lambda _n: "deadbeef")
+    monkeypatch.setattr("argus.authority.secrets.token_hex", lambda _n: "deadbeef")
 
     def handler(request):
         requests.append((request.method, request.url.path))
