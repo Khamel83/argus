@@ -45,7 +45,7 @@ def routing_policies_resource(broker: SearchBroker) -> str:
 
     Current routing policies for each search mode.
     """
-    from argus.broker.policies import ROUTING_POLICIES
+    from argus.broker.policies import MODE_PROVIDER_PREFERENCES as ROUTING_POLICIES
 
     policies = {}
     for mode, providers in ROUTING_POLICIES.items():

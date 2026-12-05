@@ -21,3 +21,7 @@ provider tiers, configuration, and the rules contributors must follow.
   CHANGELOG (under `[Unreleased]`). Do not bump the version in `pyproject.toml`
   or `server.json` — releases are cut separately. See
   [docs/releasing.md](docs/releasing.md).
+- The CLI module was recently split from a single `main.py` (1,111 lines) into
+  discrete files under `argus/cli/`: `display.py`, `mcp_init.py`,
+  `budget_commands.py`, `cookie_commands.py`. Keep commands in their own files
+  when adding new ones — `main.py` should stay under 600 lines.

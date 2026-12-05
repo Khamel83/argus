@@ -57,7 +57,13 @@ argus extract -u "https://example.com/article"
 argus doctor                  # full setup check (config, providers, connectivity, MCP)
 argus health                  # provider status
 argus budgets                 # budget status + token balances
+argus check-balances          # live credit probing
+argus set-balance -s jina -b 50000 # manual token balance set
 argus mcp check               # validate MCP server setup
+
+# Cookies (authenticated extraction)
+argus cookies import -f ~/Downloads/nyt_cookies.json
+argus cookies health
 ```
 
 ## Architecture
@@ -79,7 +85,11 @@ Caller (CLI/HTTP/MCP/Python)
 | `argus/providers/` | Provider adapters with egress/machine metadata injection |
 | `argus/extraction/` | 12-step extraction with topology awareness, adaptive domain memory, and quality gates |
 | `argus/api/` | FastAPI HTTP endpoints with provenance metadata |
-| `argus/cli/` | Click CLI commands (supports `--json` provenance) |
+| `argus/cli/main.py` | Click CLI root group + search/extract/serve/workflow commands |
+| `argus/cli/display.py` | Display helpers (`_run`, `emit_json`, `print_workflow_result`, `_STATUS_DISPLAY`) |
+| `argus/cli/mcp_init.py` | MCP multi-client config writer (Claude, Cursor, OpenCode, Gemini, Codex) |
+| `argus/cli/budget_commands.py` | Budget/balance commands (`budgets`, `check-balances`, `set-balance`) |
+| `argus/cli/cookie_commands.py` | Cookie management commands (`cookies import`, `cookies health`) |
 | `argus/mcp/` | MCP server for LLM integration with rich provenance tools |
 | `argus/persistence/` | SQLite (default) or PostgreSQL query/result storage |
 

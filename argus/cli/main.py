@@ -2,98 +2,21 @@
 Argus CLI — command-line interface to the search broker.
 """
 
-import asyncio
 import json
+import os
 import sys
+from pathlib import Path
 
 import click
 
 from argus import __version__
+from argus.cli.display import _STATUS_DISPLAY, _run, emit_json, print_workflow_result
+from argus.cli.mcp_init import mcp_init
+from argus.cli.cookie_commands import cookies as cookie_group
+from argus.cli.budget_commands import budgets, check_balances, set_balance
 from argus.logging import get_logger
 
 logger = get_logger("cli")
-
-_STATUS_DISPLAY = {
-    "enabled": "OK",
-    "disabled_by_config": "DISABLED (config)",
-    "unavailable_missing_key": "MISSING KEY",
-    "temporarily_disabled_after_failures": "COOLDOWN",
-    "budget_exhausted": "BUDGET EXHAUSTED",
-    "degraded": "DEGRADED",
-    "healthy": "HEALTHY",
-}
-
-
-def _run(coro):
-    """Run an async coroutine from sync context."""
-    try:
-        loop = asyncio.get_running_loop()
-    except RuntimeError:
-        loop = None
-    if loop and loop.is_running():
-        import concurrent.futures
-        with concurrent.futures.ThreadPoolExecutor() as pool:
-            return pool.submit(asyncio.run, coro).result()
-    return asyncio.run(coro)
-
-
-def _emit_json(payload):
-    click.echo(json.dumps(payload, indent=2))
-
-
-def _workflow_to_dict(result):
-    return {
-        "run_id": result.run_id,
-        "kind": result.kind.value,
-        "status": result.status.value,
-        "target": result.target,
-        "created_at": result.created_at.isoformat() if result.created_at else None,
-        "started_at": result.started_at.isoformat() if result.started_at else None,
-        "finished_at": result.finished_at.isoformat() if result.finished_at else None,
-        "status_url": result.status_url,
-        "snapshot_dir": result.snapshot_dir,
-        "report_path": result.report_path,
-        "manifest_path": result.manifest_path,
-        "artifacts": [artifact.__dict__ for artifact in result.artifacts],
-        "documents": [
-            {
-                **document.__dict__,
-                "egress": getattr(document, "egress", None),
-                "machine": getattr(document, "machine", None),
-            }
-            for document in result.documents
-        ],
-        "citations": [citation.__dict__ for citation in result.citations],
-        "summary_sections": [section.__dict__ for section in result.summary_sections],
-        "metadata": result.metadata,
-        "error": result.error,
-    }
-
-
-def _print_workflow_result(result, as_json: bool):
-    if as_json:
-        _emit_json(_workflow_to_dict(result))
-        return
-
-    click.echo(f"Run: {result.run_id}")
-    click.echo(f"Workflow: {result.kind.value}")
-    click.echo(f"Status: {result.status.value}")
-    click.echo(f"Target: {result.target}")
-    click.echo(f"Snapshot: {result.snapshot_dir}")
-    if result.report_path:
-        click.echo(f"Report: {result.report_path}")
-    if result.manifest_path:
-        click.echo(f"Manifest: {result.manifest_path}")
-    if result.error:
-        click.echo(f"Error: {result.error}")
-    if result.summary_sections:
-        click.echo()
-        for section in result.summary_sections:
-            click.echo(section.heading)
-            click.echo(section.body)
-            if section.citation_ids:
-                click.echo(f"Citations: {', '.join(section.citation_ids)}")
-            click.echo()
 
 
 @click.group()
@@ -111,7 +34,7 @@ def paths(as_json):
 
     payload = describe_corpus_paths()
     if as_json:
-        _emit_json(payload)
+        emit_json(payload)
         return
 
     click.echo("Argus data paths:")
@@ -277,7 +200,7 @@ def recover_article(url, title, domain, as_json):
 
     service = WorkflowService(create_broker())
     result = _run(service.recover_article(url=url, title=title, domain=domain))
-    _print_workflow_result(result, as_json)
+    print_workflow_result(result, as_json)
 
 
 @cli.command(name="recover-url")
@@ -335,7 +258,7 @@ def capture_site(url, soft_page_limit, hard_page_limit, as_json):
             hard_page_limit=hard_page_limit,
         )
     )
-    _print_workflow_result(result, as_json)
+    print_workflow_result(result, as_json)
 
 
 @cli.command(name="build-research-pack")
@@ -356,7 +279,7 @@ def build_research_pack(topic, official_url, max_research_pages, as_json):
             max_research_pages=max_research_pages,
         )
     )
-    _print_workflow_result(result, as_json)
+    print_workflow_result(result, as_json)
 
 
 @cli.command()
@@ -379,107 +302,9 @@ def health():
             click.echo(f"  {pname.value}: failures={info['consecutive_failures']} cooldown={info['in_cooldown']}")
 
 
-@cli.command()
-def budgets():
-    """Show provider budget status."""
-    from argus.broker.router import create_broker
-    from argus.models import ProviderName
-
-    broker = create_broker()
-    click.echo("Provider budgets:")
-    for pname in ProviderName:
-        remaining = broker.budget_tracker.get_remaining_budget(pname)
-        usage = broker.budget_tracker.get_monthly_usage(pname)
-        count = broker.budget_tracker.get_usage_count(pname)
-        exhausted = broker.budget_tracker.is_budget_exhausted(pname)
-
-        # Valyu uses USD units
-        unit = "USD" if pname == ProviderName.VALYU else "queries"
-
-        if unit == "USD":
-            budget_str = f"${remaining:,.2f}" if remaining is not None else "unlimited"
-            usage_str = f"${usage:,.2f}"
-        else:
-            budget_str = f"{remaining:.0f} queries" if remaining is not None else "unlimited"
-            usage_str = f"{usage:.0f} queries"
-
-        status = "EXHAUSTED" if exhausted else "ok"
-        click.echo(
-            f"  {pname.value:12s} remaining={budget_str:14s} "
-            f"used={usage_str:12s} calls={count} [{status}]"
-        )
-
-    # Token balances
-    store = broker.budget_tracker._store
-    if store:
-        balances = store.get_all_token_balances()
-        if balances:
-            click.echo()
-            click.echo("Token balances:")
-            for service, info in balances.items():
-                click.echo(f"  {service:12s} balance={info['balance']:,.0f} tokens")
-
-
-@cli.command("check-balances")
-def check_balances():
-    """Probe all providers for live credit/balance info and cache results."""
-    from argus.broker.router import create_broker
-    from argus.broker.balance_check import check_all_balances, persist_balances
-
-    broker = create_broker()
-
-    # Collect API keys from provider configs
-    api_keys = {}
-    for pname, provider in broker._providers.items():
-        cfg = provider._config if hasattr(provider, "_config") else None
-        if cfg and getattr(cfg, "api_key", None):
-            api_keys[pname] = cfg.api_key
-
-    if not api_keys:
-        click.echo("No API keys configured. Nothing to check.")
-        return
-
-    click.echo(f"Checking balances for {len(api_keys)} providers...")
-    balances = asyncio.get_event_loop().run_until_complete(check_all_balances(api_keys))
-
-    store = broker.budget_tracker._store
-    persist_balances(balances, store)
-
-    click.echo()
-    for b in balances:
-        if b.error:
-            click.echo(f"  {b.provider.value:12s} ERROR: {b.error}")
-        elif b.remaining is not None:
-            if b.unit == "usd":
-                limit_str = f"/${b.limit:,.2f}" if b.limit else ""
-                remaining = f"${b.remaining:,.2f}"
-            else:
-                limit_str = f"/{b.limit:.0f}" if b.limit else ""
-                remaining = f"{b.remaining:.0f}"
-            click.echo(f"  {b.provider.value:12s} {remaining} {b.unit} remaining {limit_str} (via {b.source})")
-        else:
-            click.echo(f"  {b.provider.value:12s} no credit data available")
-
-    if store:
-        click.echo(f"\nCached to {broker.budget_tracker._store._db_path}")
-    click.echo("\nRun 'argus budgets' to see combined status.")
-
-
-@cli.command()
-@click.option("--service", "-s", required=True, help="Service name (e.g. jina)")
-@click.option("--balance", "-b", required=True, type=float, help="Current token balance")
-def set_balance(service, balance):
-    """Set a token balance for an extraction service."""
-    from argus.broker.router import create_broker
-
-    broker = create_broker()
-    store = broker.budget_tracker._store
-    if store is None:
-        click.echo("Budget persistence not enabled. Set ARGUS_BUDGET_DB_PATH in .env", err=True)
-        sys.exit(1)
-
-    store.set_token_balance(service, balance)
-    click.echo(f"Set {service} balance to {balance:,.0f} tokens")
+cli.add_command(budgets)
+cli.add_command(check_balances)
+cli.add_command(set_balance)
 
 
 @cli.command()
@@ -581,7 +406,7 @@ def doctor(as_json):
         checks.append(("MCP package", False, "pip install 'argus-search[mcp]'"))
 
     if as_json:
-        _emit_json({
+        emit_json({
             "checks": [{"name": n, "ok": ok, "detail": d} for n, ok, d in checks],
             "providers_ready": ready,
             "providers_need_keys": needs_key,
@@ -670,220 +495,7 @@ def mcp_serve(transport, host, port):
     serve_mcp(transport=transport, host=host, port=port)
 
 
-@mcp.command(name="init")
-@click.option("--global", "global_", is_flag=True, help="Add to ~/.claude.json (all projects, Claude Code only)")
-@click.option("--client", default="all", type=click.Choice(["all", "claude", "opencode", "gemini", "codex"]),
-              help="Target client (default: all)")
-@click.option("--url", "remote_url", default=None, envvar="ARGUS_REMOTE_URL",
-              help="Remote Argus server URL (e.g. http://100.x.x.x:8271). "
-                   "Also reads ARGUS_REMOTE_URL env var. If set, generates remote config instead of local stdio.")
-@click.option("--key", "api_key", default=None, envvar="ARGUS_API_KEY",
-              help="API key for remote server. Also reads ARGUS_API_KEY env var.")
-@click.option("--transport", "-t", default="streamable-http", type=click.Choice(["sse", "streamable-http"]),
-              help="Transport for remote config (default: streamable-http)")
-def mcp_init(global_, client, remote_url, api_key, transport):
-    """Add Argus MCP server config to this project or globally.
-
-    By default writes a local stdio config to .mcp.json (Claude Code, OpenCode, Cursor).
-    Pass --url (or set ARGUS_REMOTE_URL) to generate a remote config instead.
-
-    \b
-    Examples:
-      argus mcp init                                    # local stdio
-      argus mcp init --url http://argus.local:8271      # remote streamable-http
-      argus mcp init --url http://argus.local:8271 -t sse # remote sse
-      argus mcp init --client gemini                    # print gemini mcp add command only
-    """
-    import sys
-    from pathlib import Path
-
-    argus_bin = str(Path(sys.argv[0]).resolve())
-
-    if remote_url:
-        path = "/mcp" if transport == "streamable-http" else "/sse"
-        mcp_url = remote_url.rstrip("/") + path
-        entry = {"type": "http" if transport == "streamable-http" else "sse", "url": mcp_url}
-        if api_key:
-            entry["headers"] = {"Authorization": f"Bearer {api_key}"}
-        mode = f"remote {transport} ({mcp_url})"
-    else:
-        entry = {
-            "command": argus_bin,
-            "args": ["mcp", "serve"],
-            "description": "Argus search broker",
-        }
-        mode = "local stdio"
-
-    if remote_url:
-        opencode_entry = {
-            "type": "remote",
-            "url": entry["url"],
-            "enabled": True,
-        }
-        if api_key:
-            opencode_entry["headers"] = {"Authorization": f"Bearer {api_key}"}
-    else:
-        opencode_entry = {
-            "type": "local",
-            "command": [argus_bin, "mcp", "serve"],
-            "enabled": True,
-            "timeout": 10000,
-        }
-
-    write_json = client in ("all", "claude", "opencode")
-
-    if write_json:
-        # 1. Claude Code (global ~/.claude.json or project .mcp.json)
-        # 2. Cursor (global ~/.cursor/mcp.json or project .cursor/mcp.json)
-        paths = []
-        if client in ("all", "claude"):
-            if global_:
-                paths.append(Path.home() / ".claude.json")
-                paths.append(Path.home() / ".cursor" / "mcp.json")
-                # Claude Desktop (macOS and Linux)
-                if sys.platform == "darwin":
-                    paths.append(Path.home() / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json")
-                else:
-                    paths.append(Path.home() / ".config" / "Claude" / "claude_desktop_config.json")
-                scope_name = "global"
-            else:
-                paths.append(Path(".mcp.json"))
-                paths.append(Path(".cursor") / "mcp.json")
-                scope_name = "project"
-        else:
-            scope_name = "global" if global_ else "project"
-
-        updated_paths = []
-        for config_path in paths:
-            if global_ and not config_path.parent.exists():
-                continue
-            # For .cursor/mcp.json, ensure directory exists
-            if config_path.name == "mcp.json" and config_path.parent.name == ".cursor":
-                if global_:
-                    # Only write global cursor config if ~/.cursor exists
-                    if not config_path.parent.exists():
-                        continue
-                else:
-                    # Create .cursor in project root if it doesn't exist
-                    config_path.parent.mkdir(exist_ok=True)
-
-            config_path.touch(mode=0o644, exist_ok=True)
-            try:
-                data = json.loads(config_path.read_text()) if config_path.stat().st_size else {}
-            except json.JSONDecodeError:
-                data = {}
-
-            servers = data.setdefault("mcpServers", {})
-            if "argus" in servers and servers["argus"] == entry:
-                updated_paths.append(str(config_path))
-                continue
-
-            if "argus" in servers:
-                if not click.confirm(f"argus MCP config already exists in {config_path}. Overwrite?", default=False):
-                    continue
-
-            servers["argus"] = entry
-            config_path.write_text(json.dumps(data, indent=2) + "\n")
-            updated_paths.append(str(config_path))
-
-        if updated_paths:
-            click.echo(f"Updated argus MCP ({scope_name} {mode}):")
-            for p in updated_paths:
-                click.echo(f"  - {p}")
-        else:
-            click.echo(f"No configuration files updated for {client}.")
-
-    if client in ("all", "opencode"):
-        opencode_path = (
-            Path.home() / ".config" / "opencode" / "config.json"
-            if global_
-            else Path(".opencode") / "opencode.json"
-        )
-        if global_ and not opencode_path.parent.exists():
-            click.echo("\nOpenCode — ~/.config/opencode/ not found; is OpenCode installed?")
-        else:
-            opencode_path.parent.mkdir(parents=True, exist_ok=True)
-            opencode_path.touch(mode=0o644, exist_ok=True)
-            try:
-                data = json.loads(opencode_path.read_text()) if opencode_path.stat().st_size else {}
-            except json.JSONDecodeError:
-                data = {}
-
-            servers = data.setdefault("mcp", {})
-            if "argus" in servers and servers["argus"] != opencode_entry:
-                if not click.confirm(f"argus MCP config already exists in {opencode_path}. Overwrite?", default=False):
-                    servers = None
-
-            if servers is not None:
-                servers["argus"] = opencode_entry
-                opencode_path.write_text(json.dumps(data, indent=2) + "\n")
-                click.echo(f"\nOpenCode — updated {opencode_path} with argus MCP ({mode})")
-
-    if client in ("all", "gemini"):
-        click.echo("\nGemini CLI — run once to register:")
-        if remote_url:
-            path = "/mcp" if transport == "streamable-http" else "/sse"
-            mcp_url = remote_url.rstrip("/") + path
-            t_flag = "http" if transport == "streamable-http" else "sse"
-            if api_key:
-                click.echo(f"  gemini mcp add argus {mcp_url} -t {t_flag} -H \"Authorization: Bearer {api_key}\"")
-            else:
-                click.echo(f"  gemini mcp add argus {mcp_url} -t {t_flag}")
-        else:
-            click.echo(f"  gemini mcp add argus {argus_bin} mcp serve")
-
-    if client in ("all", "codex"):
-        toml_path = Path.home() / ".codex" / "config.toml"
-        if not toml_path.parent.exists():
-            click.echo("\nCodex — ~/.codex/ not found; is Codex installed?")
-        else:
-            # Read current TOML (line-based — avoid pulling in tomllib/tomli as a dep)
-            toml_text = toml_path.read_text() if toml_path.exists() else ""
-
-            if remote_url:
-                path = "/mcp" if transport == "streamable-http" else "/sse"
-                codex_url = remote_url.rstrip("/") + path
-                new_section = (
-                    f"\n[mcp_servers.argus]\n"
-                    f'url = "{codex_url}"\n'
-                    f'bearer_token_env_var = "ARGUS_API_KEY"\n'
-                )
-            else:
-                new_section = (
-                    f"\n[mcp_servers.argus]\n"
-                    f'command = "{argus_bin}"\n'
-                    f'args = ["mcp", "serve"]\n'
-                )
-
-            if "[mcp_servers.argus]" in toml_text:
-                # Remove old section (everything from [mcp_servers.argus] to next [section])
-                import re
-                toml_text = re.sub(
-                    r"(?ms)\n\[mcp_servers\.argus\].*?(?=\n\[|\Z)",
-                    new_section,
-                    toml_text,
-                )
-            else:
-                toml_text = toml_text.rstrip("\n") + new_section
-
-            toml_path.write_text(toml_text)
-            click.echo(f"\nCodex — updated ~/.codex/config.toml with argus MCP ({remote_url or 'local stdio'})")
-
-            # Ensure ARGUS_API_KEY is exported in shell profile (Codex reads it as env var)
-            if api_key and remote_url:
-                zshrc = Path.home() / ".zshrc"
-                bashrc = Path.home() / ".bashrc"
-                rc_path = zshrc if zshrc.exists() else bashrc
-                rc_text = rc_path.read_text() if rc_path.exists() else ""
-                if "ARGUS_API_KEY" not in rc_text:
-                    with rc_path.open("a") as f:
-                        f.write(f"\n# Argus MCP bearer token\nexport ARGUS_API_KEY={api_key}\n")
-                    click.echo(f"  Added ARGUS_API_KEY to {rc_path.name} (run: source ~/{rc_path.name})")
-                else:
-                    click.echo(f"  ARGUS_API_KEY already in {rc_path.name}")
-
-    if client == "all":
-        click.echo("\nRestart your AI client to connect.")
+mcp.add_command(mcp_init)
 
 
 @mcp.command(name="check")
@@ -957,155 +569,11 @@ def import_docs_cache(source, as_json):
     service = WorkflowService(create_broker())
     payload = service.import_legacy_docs_cache(source)
     if as_json:
-        _emit_json(payload)
+        emit_json(payload)
         return
     click.echo("Imported legacy docs-cache:")
     for key, value in payload.items():
         click.echo(f"  {key}: {value}")
 
 
-@cli.group()
-def cookies():
-    """Manage browser cookies for authenticated extraction."""
-    pass
-
-
-@cookies.command(name="import")
-@click.option("--domain", "-d", default=None, help="Domain (e.g. nytimes.com). Inferred from cookies if omitted.")
-@click.option("--file", "-f", "filepath", default=None, type=click.Path(exists=True), help="EditThisCookie JSON file. If omitted, imports all from inbox.")
-def cookies_import(domain, filepath):
-    """Import cookies from EditThisCookie JSON exports.
-
-    Drop JSON files in ~/.config/argus/cookies/inbox/ then run:
-        argus cookies import
-
-    Or import a specific file:
-        argus cookies import -f ~/Downloads/nyt_cookies.json
-
-    Domain is auto-detected from cookie data. Override with -d if needed.
-    """
-    from pathlib import Path
-    from argus.extraction.cookies import COOKIE_DIR, load_editthiscookie_json, _load_health, _save_health
-
-    cookie_dir = COOKIE_DIR
-    inbox_dir = cookie_dir / "inbox"
-    cookie_dir.mkdir(parents=True, exist_ok=True)
-    inbox_dir.mkdir(parents=True, exist_ok=True)
-
-    # Collect files to process
-    if filepath:
-        files = [Path(filepath)]
-    elif inbox_dir.exists():
-        files = sorted(inbox_dir.glob("*.json"))
-        if not files:
-            click.echo(f"No cookie files found in {inbox_dir}")
-            click.echo("\nDrop EditThisCookie JSON exports there, then re-run this command.")
-            return
-    else:
-        click.echo(f"No inbox directory at {inbox_dir}")
-        click.echo(f"Drop cookie JSON files in: {inbox_dir}")
-        return
-
-    from datetime import datetime, timezone
-    imported = 0
-
-    for f in files:
-        # Load raw to infer domain
-        try:
-            raw = json.loads(f.read_text())
-        except Exception as e:
-            click.echo(f"  SKIP {f.name}: invalid JSON ({e})")
-            continue
-
-        # Get cookies list (handle both array and wrapped object)
-        if isinstance(raw, dict):
-            cookie_list = raw.get("cookies", [raw])
-        else:
-            cookie_list = raw
-
-        # Infer domain from cookie data
-        inferred = domain
-        if not inferred:
-            domains_seen = set()
-            for c in cookie_list:
-                d = c.get("domain", "")
-                # Strip leading dots, skip empty
-                d = d.lstrip(".")
-                if d and not d.startswith(" "):
-                    # Get base domain (last 2 parts)
-                    parts = d.split(".")
-                    if len(parts) >= 2:
-                        base = ".".join(parts[-2:])
-                        if base not in ("co", "com", "org", "net", "io"):
-                            domains_seen.add(base)
-                    else:
-                        domains_seen.add(d)
-
-            if not domains_seen:
-                click.echo(f"  SKIP {f.name}: no domain found in cookies")
-                continue
-
-            # Pick the most common base domain
-            from collections import Counter
-            inferred = Counter(domains_seen).most_common(1)[0][0]
-
-        dest = cookie_dir / f"{inferred}.json"
-
-        # Validate by doing a test load
-        loaded = load_editthiscookie_json(f)
-        if not loaded:
-            click.echo(f"  SKIP {f.name}: no valid cookies")
-            continue
-
-        # Copy to destination
-        import shutil
-        shutil.copy2(f, dest)
-
-        # Record health
-        health = _load_health()
-        health[inferred] = {
-            "status": "healthy",
-            "request_count": 0,
-            "last_used": None,
-            "cookies_loaded_at": datetime.now(timezone.utc).isoformat(),
-        }
-        _save_health(health)
-
-        # Remove from inbox if it was there
-        if f.parent == inbox_dir:
-            f.unlink()
-
-        click.echo(f"  OK {inferred}: {len(loaded)} cookies from {f.name}")
-        imported += 1
-
-    click.echo(f"\nImported {imported} cookie file(s)")
-    click.echo(f"Cookie dir: {cookie_dir}")
-    click.echo("Run 'argus cookies health' to check status anytime.")
-
-
-@cookies.command(name="health")
-def cookies_health():
-    """Show health status of all cookie domains."""
-    from argus.extraction.cookies import get_health_summary, COOKIE_DIR
-
-    summary = get_health_summary()
-
-    if not summary:
-        click.echo("No cookies configured.")
-        click.echo(f"\nCookie directory: {COOKIE_DIR}")
-        click.echo("Import cookies with: argus cookies import -d nytimes.com -f cookies.json")
-        return
-
-    click.echo("Cookie health:\n")
-    for domain, info in summary.items():
-        status_emoji = "OK" if info["status"] == "healthy" else "STALE"
-        age = f"{info['days_since_used']}d ago" if info['days_since_used'] is not None else "never"
-        warning = " [REFRESH NEEDED]" if info.get("stale_warning") else ""
-        click.echo(f"  {domain:30s} [{status_emoji:5s}]  used: {age},  requests: {info['request_count']}{warning}")
-
-    # Show what cookies are available on disk
-    click.echo(f"\nCookie directory: {COOKIE_DIR}")
-    if COOKIE_DIR.exists():
-        files = sorted(f.stem for f in COOKIE_DIR.glob("*.json") if f.stem != "health")
-        if files:
-            click.echo(f"On disk: {', '.join(files)}")
+cli.add_command(cookie_group)

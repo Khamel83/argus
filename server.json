@@ -66,6 +66,54 @@
           "description": "Optional override for the writable Argus runtime corpus root",
           "isRequired": false,
           "isSecret": false
+        },
+        {
+          "name": "ARGUS_PARALLEL_API_KEY",
+          "description": "Parallel AI API key (16,000 one-time free queries)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ARGUS_YOU_API_KEY",
+          "description": "You.com API key (20,000 one-time free queries)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ARGUS_VALYU_API_KEY",
+          "description": "Valyu API key ($10 one-time credit, AI answers + extraction)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ARGUS_SEARCHAPI_API_KEY",
+          "description": "SearchAPI API key",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ARGUS_JINA_API_KEY",
+          "description": "Jina Reader API key (free tier available, used for extraction fallback)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ARGUS_FIRECRAWL_API_KEY",
+          "description": "Firecrawl API key (used for extraction fallback)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ARGUS_REMOTE_EXTRACT_URL",
+          "description": "Remote extraction worker URL for JS rendering (e.g. over Tailscale)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "ARGUS_RESIDENTIAL_EXTRACTOR_URL",
+          "description": "Residential extraction worker URL (homelab with residential IP)",
+          "isRequired": false,
+          "isSecret": false
         }
       ]
     }
