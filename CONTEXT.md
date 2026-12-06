@@ -4,8 +4,10 @@ Omar requested a documentation refresh and publication of the refactored Argus
 as 1.9.0. The published distribution, MCP catalogs, and Homelab promotion
 each have their own checks in the [release guide](docs/releasing.md).
 GitHub, PyPI, and the MCP Registry serve 1.9.0 from release source `6ea5a75`.
-See the [public status](docs/STATUS.md) for the latest verified deployment
-and catalog state.
+GHCR serves the verified candidate image. The Homelab attempt stopped at
+scorecard capacity admission before cutover. The current deployment still
+serves the earlier refactored source `2fc2b82`. See the
+[public status](docs/STATUS.md).
 
 ## Argus simplification — December 5, 2026
 
