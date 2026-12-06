@@ -2,7 +2,8 @@
 
 - [x] Publish and verify the [GitHub release](https://github.com/Khamel83/argus/releases/tag/v1.9.0), [PyPI wheel and source archive](https://pypi.org/project/argus-search/1.9.0/), and [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Khamel83%2Fargus/versions/1.9.0). The installed Registry launch listed 15 tools.
 - [ ] Run the native [Glama build test](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile) from release source and publish 1.9.0. Local frozen setup and discovery pass. Native testing needs a working maintainer browser connection.
-- [ ] Verify the 1.9.0 GHCR digest and Homelab runtime after the promotion soak.
+- [x] Verify the 1.9.0 OCI manifest against the [main build receipt](https://github.com/Khamel83/argus/actions/runs/47637032459).
+- [ ] Retry the guarded Homelab promotion once capacity returns. The 2:27 AM PT attempt timed out at scorecard admission before cutover. Verify both release records, live API identity, and one free-only MCP extraction after the soak.
 
 ## Argus simplification — December 5, 2026
 

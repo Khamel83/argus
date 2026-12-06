@@ -9,11 +9,17 @@
   [PyPI](https://pypi.org/project/argus-search/1.9.0/), and the
   [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Khamel83%2Fargus/versions/1.9.0)
   were read back. The installed Registry launch listed 15 tools.
-- Homelab: Recheck `gh run view 47637032459 -R Khamel83/argus`.
-  Verify the release digest and compare current, known-good, and the
-  authenticated API after the soak. Then run one free-only MCP smoke check.
-  The last host checkpoint below is still verified. Its Actions wrapper
-  eventually ended in failure despite the completed host receipts.
+- Homelab: GHCR serves candidate
+  `sha256:cb66ab18e26fc29c76ccbb9493ca535359f9838489ea673bb4af99ae518572a2`.
+  [Attempt 1](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/1)
+  reached the scorecard but timed out at its nested capacity check at
+  2:27 AM PT. Samples after failure showed 95.5% to 97.6% CPU busy including
+  I/O wait. The gate requires less than 70%. No cutover occurred and the two
+  containers stayed healthy. Current and known-good still point to `2fc2b82`.
+  After load falls below the gate, retry with
+  `gh run rerun 47637032459 -R Khamel83/argus --failed`. Compare the
+  authenticated API, current, and known-good after the 30-minute soak, then
+  run one free-only MCP extraction.
 - Glama: The frozen build command and stdio discovery passed locally.
   Open the [Glama build settings](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile)
   in a connected browser with the maintainer signed in. Test source
