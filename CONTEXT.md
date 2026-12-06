@@ -4,11 +4,7 @@ Omar requested a documentation refresh and publication of the refactored Argus
 as 1.9.0. The published distribution, MCP catalogs, and Homelab promotion
 each have their own checks in the [release guide](docs/releasing.md).
 GitHub, PyPI, and the MCP Registry serve 1.9.0 from release source `6ea5a75`.
-GHCR serves the verified candidate image. The Homelab attempt stopped at
-scorecard capacity admission before cutover. The 2:40 AM PT retry hit
-the same capacity limit. The current deployment still
-serves the earlier refactored source `2fc2b82`. See the
-[public status](docs/STATUS.md). Omar deferred the Glama catalog on
+Homelab reports Argus 1.9.0 from source `6ea5a75` at 11:07 AM PT. The authenticated API, both healthy containers, current, and known-good agreed after the soak. A free-only MCP extraction of PEP 257 returned 1,509 words. Omar approved a temporary 98% scorecard CPU limit. The original 70% limit was restored and its checksum verified at 10:32 AM PT. [Promotion attempt 3](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/3). See the [public status](docs/STATUS.md). Omar deferred the Glama catalog on
 December 6 and asked to focus on Homelab. Omar approved hourly checks
 until the release is deployed and verified.
 

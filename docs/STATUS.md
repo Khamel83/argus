@@ -13,12 +13,7 @@ arguments and listed all 15 production MCP tools using inert authority settings.
 
 GHCR serves the verified production candidate
 `sha256:cb66ab18e26fc29c76ccbb9493ca535359f9838489ea673bb4af99ae518572a2`.
-The [Homelab promotion](https://github.com/Khamel83/argus/actions/runs/47637032459)
-timed out during scorecard capacity admission at 2:27 AM PT and again at
-2:40 AM PT. Both attempts ended before cutover.
-Both containers stayed healthy and the live API and release records still
-identify the checkpoint below. Promotion can retry when the host has
-capacity.
+Homelab reports Argus 1.9.0 from source `6ea5a75` at 11:07 AM PT. The authenticated API, both healthy containers, current, and known-good agreed after the soak. A free-only MCP extraction of PEP 257 returned 1,509 words. Omar approved a temporary 98% scorecard CPU limit. The original 70% limit was restored and its checksum verified at 10:32 AM PT. [Promotion attempt 3](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/3).
 Glama's hosted catalog build and release are separate from the MCP Registry.
 The frozen Glama install and discovery passed locally. The native catalog
 build and release are deferred.
