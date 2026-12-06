@@ -5,7 +5,7 @@
 - [x] Share retrieval transport across CLI, MCP, and Python. [PR #321](https://github.com/Khamel83/argus/pull/321).
 - [x] Use the planner's provider deadline in both broker paths. [PR #322](https://github.com/Khamel83/argus/pull/322).
 - [x] Remove unused settings from the examples and update the extraction guides. [PR #323](https://github.com/Khamel83/argus/pull/323).
-- [ ] Promote the latest tested image that includes the refactor. Watch the capacity gate overnight. Verify live source, soak, and one downstream result. [Release for `2fc2b82`](https://github.com/Khamel83/argus/actions/runs/47627246310).
+- [x] Promote the refactor. Live and known-good report `2fc2b82` after the full soak. One free-only MCP extraction returned 1,509 words. [Release attempt](https://github.com/Khamel83/argus/actions/runs/47627246310/attempts/2) and [overnight report](https://reports.khamel.com/argus/bed-2026-12-06/).
 
 ## Third Street caller faults (#259) — November 26, 2026
 
