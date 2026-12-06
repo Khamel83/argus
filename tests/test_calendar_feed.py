@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from argus.extraction.calendar import (
+    events_from_rendered_text,
     interpret_calendar_response,
     parse_calendar,
     url_is_calendar,
@@ -70,6 +71,16 @@ def _rows(events):
 
 def test_parse_calendar_fixture_returns_event_fields():
     assert _rows(parse_calendar(_FIXTURE)) == list(_EXPECTED)
+
+
+def test_rendered_calendar_preserves_a_blank_final_uid():
+    body = _FIXTURE.replace("UID:folded-summary", "UID:")
+    result = interpret_calendar_response(
+        _ICS_URL, body, content_type="text/calendar", extractor=ExtractorName.TRAFILATURA
+    )
+
+    assert result.events[-1].uid == ""
+    assert events_from_rendered_text(result.text) == result.events
 
 
 def test_calendar_url_shape_is_generic():
