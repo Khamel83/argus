@@ -1577,11 +1577,6 @@ async def test_live_probe_bypasses_legacy_cache(monkeypatch):
     broker._executor = executor
     monkeypatch.setattr(
         router_module,
-        "resolve_plan",
-        lambda *args, **kwargs: SimpleNamespace(deadline_ms=1_000),
-    )
-    monkeypatch.setattr(
-        router_module,
         "resolve_routing",
         lambda *args, **kwargs: [ProviderName.BRAVE],
     )
