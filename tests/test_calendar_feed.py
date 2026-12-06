@@ -112,11 +112,18 @@ async def test_http_calendar_feed_returns_events():
     assert _rows(result.events) == list(_EXPECTED)
 
 
-def _feed_browser(url: str, payload: dict, *, navigation_error: BaseException | None = None):
+def _feed_browser(
+    url: str,
+    payload: dict,
+    *,
+    navigation_error: BaseException | None = None,
+    request_get=None,
+):
     response = MagicMock()
     response.headers = {"content-type": "text/html"}
     page = MagicMock()
-    page.url = url
+    # A download abort never commits a document, so the page URL stays blank.
+    page.url = "about:blank" if navigation_error is not None else url
     page.goto = AsyncMock(
         side_effect=navigation_error if navigation_error is not None else None,
         return_value=None if navigation_error is not None else response,
@@ -127,6 +134,8 @@ def _feed_browser(url: str, payload: dict, *, navigation_error: BaseException | 
     context = MagicMock()
     context.new_page = AsyncMock(return_value=page)
     context.close = AsyncMock()
+    if request_get is not None:
+        context.request.get = request_get
     browser = MagicMock()
     browser.new_context = AsyncMock(return_value=context)
     browser.close = AsyncMock()
@@ -163,6 +172,7 @@ async def test_listed_host_ical_fetch_reads_the_feed_inside_the_browser(monkeypa
 
     result = await extractor.extract_playwright(_ICAL_URL)
 
+    assert page.url == "about:blank"
     assert result.error is None
     assert _rows(result.events) == list(_EXPECTED)
     page.evaluate.assert_awaited_once()
@@ -235,3 +245,104 @@ async def test_listed_host_ics_fixture_returns_events_not_extraction_failed(
     assert "innerText" not in page.evaluate.await_args.args[0]
     wayback.assert_not_awaited()
     archive.assert_not_awaited()
+
+
+def _context_response(status: int, url: str, *, location: str = "", body: str = ""):
+    response = MagicMock()
+    response.status = status
+    response.url = url
+    response.headers = {"location": location} if location else {
+        "content-type": "text/calendar; charset=utf-8"
+    }
+    response.text = AsyncMock(return_value=body)
+    return response
+
+
+@pytest.mark.asyncio
+async def test_context_calendar_request_checks_a_redirect_before_following_it(
+    monkeypatch,
+):
+    from argus.extraction import playwright_extractor as extractor
+
+    monkeypatch.setenv("ARGUS_PUBLIC_BROWSER_DOMAINS", "lausd.org")
+    monkeypatch.setattr(extractor, "guarded_browser_session", AsyncMock(return_value=None))
+    monkeypatch.setattr(extractor.asyncio, "sleep", AsyncMock())
+    same_origin = "https://west.lausd.org/apps/events/ical/?next=1"
+    cross_origin = "https://evil.example/secret.ics"
+    cases = (
+        (
+            same_origin,
+            same_origin,
+            "playwright: unsafe redirect blocked: literal address is not public",
+            None,
+        ),
+        (
+            cross_origin,
+            None,
+            "playwright: calendar fetch left the feed origin",
+            None,
+        ),
+        (
+            same_origin,
+            None,
+            None,
+            _FIXTURE,
+        ),
+    )
+    for location, blocked, error, body in cases:
+        trace: list[tuple[str, str]] = []
+
+        def policy(
+            target: str,
+            blocked_url: str | None = blocked,
+            seen: list[tuple[str, str]] = trace,
+        ) -> tuple[bool, str]:
+            seen.append(("check", target))
+            if blocked_url is not None and target == blocked_url:
+                return False, "literal address is not public"
+            return True, ""
+
+        async def request_get(
+            target: str,
+            redirect_to: str = location,
+            payload: str = body or "",
+            seen: list[tuple[str, str]] = trace,
+            **kwargs,
+        ):
+            if kwargs.get("max_redirects") != 0:
+                raise AssertionError(kwargs)
+            seen.append(("get", target))
+            if sum(kind == "get" for kind, _url in seen) == 1:
+                return _context_response(302, target, location=redirect_to)
+            return _context_response(200, target, body=payload)
+
+        monkeypatch.setattr(extractor, "is_safe_url", policy)
+        playwright, browser, page = _feed_browser(
+            _ICAL_URL,
+            {},
+            request_get=request_get,
+        )
+        page.evaluate = AsyncMock(side_effect=RuntimeError("in-page fetch failed"))
+        monkeypatch.setattr(
+            extractor,
+            "_launch_headed_browser",
+            AsyncMock(return_value=(playwright, browser)),
+        )
+
+        result = await extractor.extract_playwright(_ICAL_URL)
+
+        if error is not None:
+            assert result.error == error
+            assert ("get", location) not in trace
+            if blocked is not None:
+                assert trace == [("get", _ICAL_URL), ("check", blocked)]
+            else:
+                assert trace == [("get", _ICAL_URL)]
+        else:
+            assert result.error is None
+            assert _rows(result.events) == list(_EXPECTED)
+            assert trace[:3] == [
+                ("get", _ICAL_URL),
+                ("check", same_origin),
+                ("get", same_origin),
+            ]

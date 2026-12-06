@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`summary`, `start`, `end`, `location`, `uid`). Allow-listed public browser
   hosts read that body with a same-origin fetch inside the admitted browser,
   so a Cloudflare challenge cookie is available and the feed is not read as
-  page text.
+  page text. A browser-context fallback does not follow a redirect until the
+  next URL stays on the feed origin and passes the public-address check. A
+  download that leaves the page at `about:blank` still returns the feed.
 - **Public browser allow-list (`ARGUS_PUBLIC_BROWSER_DOMAINS`, #264)** — off by
   default. Public, credential-free HTTPS pages on the listed domains may use
   the browser path with no browser-network attestation. They run in a
