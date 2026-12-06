@@ -1,4 +1,12 @@
 # Handoff
+## Argus simplification — December 5, 2026
+
+- Source: `25b19d0` contains the refactor. [Providers](https://github.com/Khamel83/argus/pull/319), [extraction](https://github.com/Khamel83/argus/pull/320), [transport](https://github.com/Khamel83/argus/pull/321), [deadlines](https://github.com/Khamel83/argus/pull/322), and [guides](https://github.com/Khamel83/argus/pull/323) merged. The package has 704 fewer Python lines. The refactor removes zero files.
+- Tests: all eight jobs passed in [cumulative CI](https://github.com/Khamel83/argus/actions/runs/47586217194). Each Python lane had 3,197 passes and 33 skips. The PostgreSQL lane passed 324 tests.
+- Release: production served `ba188df` during this check. The [transport promotion](https://github.com/Khamel83/argus/actions/runs/47585193119) expired at the CPU gate. [Final promotion](https://github.com/Khamel83/argus/actions/runs/47586217171) is the release of record. Use `gh run view 47586217171 -R Khamel83/argus`. After a successful promotion, compare `current.json`, `known-good.json`, and live API source. Verify one downstream retrieval result.
+- Worktree: reuse `.worktrees/simplify-argus` for a follow-up. Keep it until release verification closes. The primary checkout has a protected edit.
+
+
 ## December 1, 2026, 7:40 PM PT — #277 source fix, not deployed
 
 - Done: Wayback and archive.is no longer return on the first quality pass. An archive copy replaces a quality-passed page only when the copy is strictly longer and completeness says it is complete. A shorter or still-incomplete copy leaves the live page in place. `tests/test_extraction.py`: 46 passed. Pull request: https://github.com/Khamel83/argus/pull/316. Code commit `b3a0c2e`.
