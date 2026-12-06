@@ -124,3 +124,5 @@ class ExtractedContent:
     archive_used: bool = False
     cost: float = 0.0
     provider_reference: Optional[str] = None
+    # Parsed VEVENT records for a calendar feed. Empty for an article page.
+    events: list = field(default_factory=list)
