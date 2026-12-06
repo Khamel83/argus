@@ -3,7 +3,7 @@
 # Usage:
 #   1. Set ARGUS_DOMAIN and ACME_EMAIL in .env
 #   2. docker compose --profile proxy up -d
-#      OR: caddy run --config Caddyfile (if running Argus directly, not in Docker)
+#      OR: caddy run --config deploy/Caddyfile (if running Argus directly, not in Docker)
 #
 # Cloudflare users:
 #   - SSL/TLS mode must be "Full" or "Full (strict)" in the Cloudflare dashboard.

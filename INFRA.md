@@ -54,7 +54,7 @@ at 03:34:47 UTC against the matching backup identity. This is not an
 application deployment or cutover; `metadata_registry_complete`,
 `schema_contract_clean`, `forward_compatible` and
 `rollback_path_human_approved` remain false. See
-[`docs/evidence/2026-10-20-argus-backup-snapshot-acceptance.md`](docs/evidence/2026-10-20-argus-backup-snapshot-acceptance.md)
+[the archived backup acceptance note](https://github.com/Khamel83/argus/blob/archive/2026-12-06-before-cleanup/docs/evidence/2026-10-20-argus-backup-snapshot-acceptance.md)
 for the source, receipts and acceptance boundary.
 
 
