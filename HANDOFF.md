@@ -1,10 +1,10 @@
 # Handoff
 ## Overnight release — December 6, 2026
 
-- Goal: deploy and verify the Argus refactor through the normal release gates. Source `2fc2b82` includes the refactor and the merged calendar-feed change. [CI](https://github.com/Khamel83/argus/actions/runs/47627246306) passed.
-- At 12:30 AM PT, live and known-good still report `ba188df`. The [newest release](https://github.com/Khamel83/argus/actions/runs/47627246310) timed out at admission. Twelve samples that count I/O wait measured 88–97% busy against the 70% limit.
-- Watch for capacity through 5 AM PT. When the current gate shows headroom, retry the exact built image. Keep existing limits and other workloads in place. Recheck with `gh run view 47627246310 -R Khamel83/argus`.
-- After admission, check cutover, the soak, and one downstream retrieval result. [Overnight report](https://reports.khamel.com/argus/bed-2026-12-06/).
+- Live: source `2fc2b829ac48a30a2c09a6d0dd33dedff1bf37f8` contains the refactor and [#329](https://github.com/Khamel83/argus/pull/329). Live API, current, and known-good agree on the source. The two release records name image `sha256:e4680964b8e1287f206ce0a7bf0930fe240635f5573a403a371e54adbbb81b7b`.
+- Release: the 12:26 AM PT attempt timed out at capacity admission. The 1:05 AM PT retry passed admission and the production gates. At 1:18 AM PT the new source served traffic. At 1:48 AM PT the soak was complete and both records had phase `complete`. [Release attempt](https://github.com/Khamel83/argus/actions/runs/47627246310/attempts/2).
+- Consumer check: at 1:49 AM PT, one free-only MCP extraction of PEP 257 returned 1,509 words through Trafilatura. This check confirms the production MCP retrieval path. The separate LAUSD feed result was outside this check.
+- Recheck: `gh run view 47627246310 -R Khamel83/argus --attempt 2`. Compare the live API with current and known-good. [Overnight report](https://reports.khamel.com/argus/bed-2026-12-06/). The isolated worktree can be reused. The primary checkout has a protected edit.
 
 ## Argus simplification — December 5, 2026
 

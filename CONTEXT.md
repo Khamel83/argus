@@ -7,6 +7,10 @@ CLI and MCP share HTTP contract selection with the Python HTTP client.
 The HTTP authority uses the existing operation service.
 The PostgreSQL, SQLite, and corpus layouts remain compatible.
 
+On December 6, production loaded `2fc2b82`, which contains the refactor and
+the calendar-feed source change. The 30-minute soak and one free-only MCP
+extraction passed. See the [overnight report](https://reports.khamel.com/argus/bed-2026-12-06/).
+
 See [the handoff](HANDOFF.md#argus-simplification--december-5-2026) for source,
 tests, and release evidence.
 
