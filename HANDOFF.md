@@ -3,7 +3,7 @@
 
 - Source: `25b19d0` contains the refactor. [Providers](https://github.com/Khamel83/argus/pull/319), [extraction](https://github.com/Khamel83/argus/pull/320), [transport](https://github.com/Khamel83/argus/pull/321), [deadlines](https://github.com/Khamel83/argus/pull/322), and [guides](https://github.com/Khamel83/argus/pull/323) merged. The package has 704 fewer Python lines. The refactor removes zero files.
 - Tests: all eight jobs passed in [cumulative CI](https://github.com/Khamel83/argus/actions/runs/47586217194). Each Python lane had 3,197 passes and 33 skips. The PostgreSQL lane passed 324 tests.
-- Release: production served `ba188df` during this check. The [transport promotion](https://github.com/Khamel83/argus/actions/runs/47585193119) expired at the CPU gate. [Final promotion](https://github.com/Khamel83/argus/actions/runs/47586217171) is the release of record. Use `gh run view 47586217171 -R Khamel83/argus`. After a successful promotion, compare `current.json`, `known-good.json`, and live API source. Verify one downstream retrieval result.
+- Release: the [final promotion](https://github.com/Khamel83/argus/actions/runs/47586217171) timed out at 4:19 PM PT with exit 78 at scorecard admission. The host log reports CPU pressure. Current, known-good, and the live API all report `ba188df`. After CPU capacity returns, recheck with `gh run rerun 47586217171 -R Khamel83/argus --failed`. After successful admission and soak, read back the live source and check one downstream retrieval result.
 - Worktree: reuse `.worktrees/simplify-argus` for a follow-up. Keep it until release verification closes. The primary checkout has a protected edit.
 
 
