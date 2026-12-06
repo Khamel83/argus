@@ -17,6 +17,7 @@ from argus.broker.planning import (
     FreshnessWindow,
     InvalidRetrievalPlan,
     RetrievalControls,
+    RetrievalPlan,
     resolve_plan,
 )
 from argus.contracts.outcomes import CanonicalOutcome
@@ -635,8 +636,14 @@ async def test_provider_executor_unconditionally_validates_the_plan() -> None:
 
 
 @pytest.mark.asyncio
-async def test_broker_resolves_plan_before_cache_and_passes_deadlines() -> None:
+async def test_broker_resolves_plan_before_cache_and_passes_deadlines(monkeypatch) -> None:
     from argus.broker.router import SearchBroker
+
+    # The broker uses the planner's reserve even when it differs from the
+    # original five-second default.
+    monkeypatch.setattr(
+        RetrievalPlan, "provider_phase_budget_ms", property(lambda _plan: 42_250)
+    )
     from argus.models import SearchResponse
 
     events: list[tuple] = []
@@ -703,7 +710,7 @@ async def test_broker_resolves_plan_before_cache_and_passes_deadlines() -> None:
     execute = events[1]
     assert cache_plan is execute[1] is events[2][1]
     assert execute[3] == 130.0
-    assert execute[4] == 125.0
+    assert execute[4] == 52.25
 
 
 @pytest.mark.asyncio
