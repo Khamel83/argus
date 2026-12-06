@@ -76,7 +76,7 @@ def test_canary_classifies_browser_and_playwright_driver_processes():
 
 def test_production_mcp_launcher_loads_only_adapter_configuration():
     launcher = (ROOT / "scripts" / "start-mcp.sh").read_text()
-    unit = (ROOT / "scripts" / "argus-mcp.service").read_text()
+    unit = (ROOT / "deploy" / "systemd" / "argus-mcp.service").read_text()
     installer = (ROOT / "scripts" / "install-systemd.sh").read_text()
 
     assert 'source "$repo_root/.env"' not in launcher
