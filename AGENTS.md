@@ -9,30 +9,21 @@
 
 ## Overview
 
-Search infrastructure for AI agents: 14 providers, topology-aware routing, WolframAlpha computed answers, and a content extraction chain. Provider adapters: SearXNG (self-hosted, aggregates 70+ engines, disabled by default), DuckDuckGo, Yahoo (scraped), GitHub, WolframAlpha (free API, computed answers), Brave, Tavily, Exa, Linkup, Parallel AI (monthly credit for eligible accounts with a card on file), Serper, You.com, Valyu, SearchAPI. Tier-based routing: free providers first, monthly recurring next, one-time credits last. Budget enforcement skips exhausted providers automatically. Multi-turn sessions use the configured SQL repository.
+Argus searches across 14 providers, extracts readable content, recovers
+dead URLs, captures sites, and builds research packs. The shared planner
+applies tier, budget, and egress policy. HTTP, browser, and archive
+extraction share quality checks.
 
-## Features
-- **Topology-aware acquisition** — Argus knows if it's on a residential IP or datacenter, routing search and extraction automatically to avoid blocks and minimize network hops.
-- **Adaptive Domain Memory** — Learns which domains fail from datacenter IPs but succeed from residential ones, automatically routing future requests for those domains to residential egress.
-- **Universal Provenance** — Every search result and extraction is tagged with `egress` (residential|datacenter), `machine`, and `source_type`.
-- **Intelligent Routing** — Tier-based routing: free providers first, monthly recurring next, one-time credits last. Budget enforcement skips exhausted providers automatically.
-- **Content extraction** uses HTTP parsing, browser rendering, and archive lookup.
+## Deployment roles
 
-## Two Deployment Tiers
-
-### Tier 1: No server (API keys only)
-- `pip install argus-search` — works immediately with DuckDuckGo + Yahoo
-- Add WOLFRAM_APP_ID for computed answers (math, facts, conversions — 2,000 free/month)
-- Add API keys for 7,000+ more free monthly queries; eligible Parallel
-  accounts with a card on file can bring the total to as much as 12,000+
-- Extraction via external APIs only (Jina, Valyu Contents, Firecrawl, You.com Contents, Wayback)
-- Default SQLite persistence (no database server required)
-- Works on any machine with Python 3.11+ (laptop, Mac Mini, Pi, cloud VM)
-
-### Tier 2: Full install on hardware you already have
-- Raspberry Pi 4 (4GB): Everything — SearXNG, all providers, Crawl4AI local JS extraction, Obscura stealth browser.
-- Home Server (e.g. homelab): Set `ARGUS_EGRESS_TYPE=residential` to optimize routing and skip external workers.
-- `docker compose up -d` for one-command setup
+- The HTTP authority owns execution, provider credentials, the browser,
+  SQL state, and corpus paths. Production uses PostgreSQL.
+- CLI, MCP, and the Python HTTP client use the authority with scoped
+  credentials. Local stdio MCP is also an authority caller by default.
+- Standalone development explicitly uses `ARGUS_MCP_STANDALONE=true`
+  for local CLI or MCP retrieval. Its default SQL store is SQLite.
+- SearXNG runs separately from the root Compose file. See
+  [setup](README.md#quickstart) and [operations](docs/operations.md).
 
 ## Key Commands
 
@@ -51,7 +42,7 @@ argus serve                   # HTTP API on :8000
 ARGUS_AUTHORITY_URL=http://argus-api:8000 \
 ARGUS_AUTHORITY_TOKEN=... argus mcp serve  # stateless MCP-to-HTTP adapter
 
-# Search
+# Search (with ARGUS_AUTHORITY_URL and ARGUS_AUTHORITY_TOKEN exported)
 argus search -q "query" --mode discovery
 argus search -q "follow up" --session abc123   # multi-turn context
 
@@ -92,11 +83,7 @@ MCP/CLI callers → authenticated HTTP API above (no local broker/browser/DB)
 
 ## Provider Tiers
 
-| Tier | Providers | Credits |
-|------|-----------|---------|
-| 0 (free) | SearXNG (70+ engines, disabled by default — enable if you have Docker), DuckDuckGo, Yahoo (scraped), GitHub, WolframAlpha (2k/mo, API key) | Unlimited or free recurring |
-| 1 (monthly) | Brave (2k/mo), Tavily (1k/mo), Exa (1k/mo), Linkup (1k/mo), Parallel (up to 5k/mo for eligible accounts with a card on file) | Recurring monthly |
-| 3 (one-time) | Serper (2.5k), You.com ($20), SearchAPI, Valyu ($10) | Don't come back |
+See [the provider reference](docs/providers.md) for defaults, tiers, and admission policy.
 
 ## Search Modes
 
@@ -139,7 +126,7 @@ Pass `session_id` to search to enable conversational refinement. The broker reme
 - Production token balances, budgets, sessions, health, and outbox state are owned by the HTTP authority and shared PostgreSQL repository
 - MCP is a stateless authenticated HTTP adapter. It must never receive provider credentials, database configuration, browser paths, or writable Argus volumes.
 - Direct Python broker/extraction and legacy workers are supported only for explicit standalone development; production callers use HTTP.
-- Version bumps must update `pyproject.toml` AND `server.json`
+- Follow the [release guide](docs/releasing.md) to update version metadata and provider attestations
 - `README.md` must retain `<!-- mcp-name: io.github.Khamel83/argus -->`
 
 ## Agent Usage Contract
@@ -155,7 +142,7 @@ Use MCP only from an AI harness that can speak MCP natively. The core tools are:
 - `recover_url` — recover moved or dead URLs.
 - `expand_links` — expand a page into related links for follow-up retrieval.
 
-Use MCP when the caller is an interactive agent session, and prefer the MCP tools over shelling out. For scripts, jobs, or direct service integrations, use HTTP instead.
+Use MCP when the caller is an interactive agent session. The four corresponding `*_v2` tools return structured retrieval results. For scripts, jobs, or direct service integrations, use HTTP instead.
 
 ### HTTP usage
 

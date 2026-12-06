@@ -1,4 +1,17 @@
-# Argus status — November 8, 2026
+# Argus status
+
+## December 6, 2026 — verified production checkpoint
+
+The refactored authority and calendar-feed support reached Homelab at
+source `2fc2b82`. Live, current, and known-good agreed after the 30-minute
+soak. One free-only MCP extraction of PEP 257 returned 1,509 words.
+Readiness was ready and degraded. Live LAUSD calendar retrieval remains
+unverified. See the [deployment evidence](https://reports.khamel.com/argus/bed-2026-12-06/)
+and [calendar source](https://github.com/Khamel83/argus/pull/329).
+
+## Earlier evidence
+
+### November 8, 2026
 
 Sourcebd7dded9/imagec9275a40 passed the guarded new-digest promotion and full
 1,800-second soak; current/known-good and live identity/200 verified. Hosted
@@ -6,11 +19,9 @@ run42187925242 attempt3 SUCCESS. ARG-QS-02 is complete; provider uncertainty,
 restore/ordinary-reader and broader monitoring acceptance remain independent.
 [Evidence](https://github.com/Khamel83/argus/issues/151#issuecomment-6728505607).
 
-## Earlier verified checkpoint (November5)
+### November 5, 2026
 
-# Argus status — November 5, 2026
-
-## Current verified release and approved follow-up
+### Verified release and approved follow-up
 
 Source `0e3821ed7edb0da26ca2815e71abf942279f8da5` is deployed as immutable
 image `sha256:355468dacd6b9af4ae16c3c3d39d46e6b4a8ae8573c96b3589d6974633ed4188`.
@@ -38,7 +49,7 @@ approval. Installation and fresh restore evidence are still pending.
 
 ## September 29 release checkpoint (historical)
 
-## Current release checkpoint
+### Release checkpoint
 
 Guarded production promotion completed its 1,800-second soak at 08:00 UTC.
 Both current and known-good records identify source

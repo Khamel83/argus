@@ -11,13 +11,12 @@ git clone https://github.com/Khamel83/argus.git && cd argus
 mise trust mise.toml
 mise install
 mise run env-sync
-mise run test
 ```
 
 ## Development
 
 - Bootstrap or refresh this checkout's `.venv`: `mise run env-sync`
-- Run the canonical verification command: `mise run test`
+- The GitHub CI workflow runs the full suite.
 - Run a targeted test file: `mise exec -- uv run --frozen pytest tests/test_api.py -v --tb=short`
 - Check dependency-lock parity: `mise run lock-check`
 - List the existing verification wrappers: `mise tasks`
@@ -49,7 +48,7 @@ and production runtimes are preserved.
 
 1. Fork the repo
 2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Make your changes, make sure tests pass: `mise run test`
+3. Make your changes and run the focused tests. Verify the full suite in GitHub CI.
 4. Push and open a PR
 
 One change per PR makes review easier. If it's two logically separate things, it's probably two PRs.

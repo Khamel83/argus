@@ -160,7 +160,7 @@ def events_from_rendered_text(text: str) -> list[CalendarEvent]:
     if match is None:
         return []
     count = int(match.group(1))
-    body = text[: match.start()].strip()
+    body = text[: match.start()].strip("\r\n")
     if count == 0:
         return [] if body == "" else []
     blocks = [block for block in re.split(r"\n\s*\n", body) if block.strip()]

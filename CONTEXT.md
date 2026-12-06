@@ -1,3 +1,9 @@
+## Argus 1.9.0
+
+Omar requested a documentation refresh and publication of the refactored Argus
+as 1.9.0. The published distribution, MCP catalogs, and Homelab promotion
+each have their own checks in the [release guide](docs/releasing.md).
+
 ## Argus simplification — December 5, 2026
 
 Omar approved the [refactor plan](https://reports.khamel.com/argus/refactor-plan/)

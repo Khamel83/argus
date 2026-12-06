@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "argus-search"
-version = "1.6.5"
+version = "1.9.0"
 description = "Retrieval platform for AI agents — 14 search providers, content extraction, dead URL recovery, site capture, and local corpus storage. One API."
 readme = "README.md"
 license = {text = "MIT"}
@@ -56,6 +56,7 @@ crawl4ai = [
 
 [project.scripts]
 argus = "argus.cli.main:cli"
+argus-search = "argus.cli.main:cli"
 
 [project.urls]
 Homepage = "https://github.com/Khamel83/argus"
