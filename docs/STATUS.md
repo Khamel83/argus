@@ -1,5 +1,22 @@
 # Argus status
 
+## December 6, 2026 — Argus 1.9.0 distribution
+
+[GitHub v1.9.0](https://github.com/Khamel83/argus/releases/tag/v1.9.0)
+points to source `6ea5a75`. [PyPI](https://pypi.org/project/argus-search/1.9.0/)
+serves the wheel and source archive. The
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Khamel83%2Fargus/versions/1.9.0)
+lists 1.9.0 as latest. A clean PyPI installation started with the Registry
+arguments and listed all 15 production MCP tools using inert authority settings.
+[Release CI](https://github.com/Khamel83/argus/actions/runs/47636722188) passed
+3,206 tests with 33 skips on each Python lane. The PostgreSQL lane passed 324.
+
+Follow the [1.9.0 image and Homelab promotion](https://github.com/Khamel83/argus/actions/runs/47637032459)
+for deployment progress. The latest verified Homelab checkpoint is below.
+Glama's hosted catalog build and release are separate from the MCP Registry.
+The frozen Glama install and discovery passed locally. The native catalog
+build and release remain open.
+
 ## December 6, 2026 — verified production checkpoint
 
 The refactored authority and calendar-feed support reached Homelab at
