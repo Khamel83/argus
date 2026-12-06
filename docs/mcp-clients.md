@@ -5,9 +5,8 @@ stateless execution adapters over the authenticated Argus HTTP API. They do not 
 broker, provider credentials, browser, database, budgets, sessions, health
 state, or the Maya outbox.
 
-The canonical production clients use the remote HTTPS listener. Local stdio is
-an explicit standalone/development choice for a client running beside Argus;
-it is not the production default. The deployed listener supports both the
+The canonical production clients use the remote HTTPS listener. Local stdio is an alternative for clients that launch a process on their
+own machine. By default it also calls the HTTP authority. The deployed listener supports both the
 legacy `2025-11-25` compatibility contract and the MCP `2026-07-28`
 stateless revision. The latter is a one-shot request path: it does not require
 an initialize handshake or `Mcp-Session-Id`. Keep the version matrix and direct
@@ -26,8 +25,7 @@ An in-process broker is available only for explicit standalone development
 with `ARGUS_MCP_STANDALONE=true`; production rejects that mode.
 
 Use remote streamable HTTP when one Argus server should serve other machines over
-Tailscale, a private LAN, or another trusted network. Remote mode should use
-`ARGUS_API_KEY` and the canonical production listener should be configured as
+Tailscale, a private LAN, or another trusted network. Remote mode requires a configured listener credential and the canonical production listener should be configured as
 `https://homelab.deer-panga.ts.net:8443/mcp`.
 
 ## Local stdio
@@ -54,6 +52,17 @@ That command writes:
 | Cursor | `~/.cursor/mcp.json` when `~/.cursor/` exists | `mcpServers.argus.command + args` |
 
 Restart the client after changing MCP config.
+
+To pin the package for local stdio, use the command
+`uvx --from 'argus-search[mcp]==1.9.0' argus mcp serve`.
+Registry metadata supplies the two authority variables and the launch
+arguments for clients that support installing PyPI servers. The wheel
+provides the `argus-search` executable for that launch path.
+
+The compatibility tools include `search_web`, `extract_content`,
+`recover_url`, and `expand_links`. Use their `*_v2` counterparts for
+structured results. The MCP protocol revision and tool version are
+independent.
 
 ## Verify
 

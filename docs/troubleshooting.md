@@ -12,9 +12,8 @@ Production operators should start with the
 isolates Argus and adds it to PATH automatically. If you stick with `pip`,
 make sure the install location (e.g. `~/.local/bin`) is on your `$PATH`.
 
-**`pip install argus-search[mcp]` complains about `mcp>=1.0.0`.**
-You're on an old Python. Argus requires Python 3.11+; the MCP package needs
-3.10+. Check `python --version`.
+**The installer reports an incompatible Python version.**
+Check `python --version` in the interpreter you use for the install.
 
 The supported version contract is Python 3.11 minimum, Python 3.12 for
 repository development and production, and Python 3.13 for compatibility CI.
@@ -88,9 +87,8 @@ with the JSON output and the URL.
 
 **Extraction works on my laptop but fails on the cloud VM.**
 You probably have a datacenter IP. Many sites block datacenter ranges. Set
-`ARGUS_EGRESS_TYPE=datacenter` so Argus knows, then either run a residential
-worker on a home machine or rely more heavily on Jina/Wayback fallbacks. See
-[CONTEXT.md](../CONTEXT.md) on topology awareness.
+`ARGUS_EGRESS_TYPE=datacenter` so Argus knows, and check the configured residential egress, browser, and archive policies.
+See the [extraction reference](providers.md#content-extractors).
 
 **Content comes back truncated with "Read more…" at the end.**
 Argus' completeness check should catch this and fall through to the next step
@@ -99,13 +97,11 @@ truncation pattern — please open an extraction-failure issue with the URL.
 
 ## SearXNG
 
-**SearXNG container won't start.**
-Check the container logs (`docker compose logs argus`). SearXNG needs 512MB
-of free RAM and a writable volume. Make sure
-For standalone Compose,
-`ARGUS_SEARXNG_BASE_URL=http://127.0.0.1:8080` must match its loopback port.
-Production uses Docker-internal `http://searxng:8080`; it is not a LAN/public
-listener.
+**Argus cannot reach SearXNG.**
+Read the logs of your separate SearXNG service. Set
+`ARGUS_SEARXNG_BASE_URL` to an address Argus can reach. Inside Docker,
+loopback is the Argus container itself. Production uses Docker-internal
+`http://searxng:8080`.
 
 **SearXNG is healthy but Argus isn't using it.**
 SearXNG is disabled by default. Set `ARGUS_SEARXNG_ENABLED=true` in `.env` and

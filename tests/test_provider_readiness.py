@@ -6,11 +6,12 @@ from threading import Barrier, Thread
 
 import pytest
 
+from argus import __version__
 from argus.models import ProviderName, is_adapter_provider
 
 
 UTC = timezone.utc
-ATTESTED_RELEASE = "argus-1.6.5"
+ATTESTED_RELEASE = f"argus-{__version__}"
 ATTESTED_CONTRACT = "2026-07-27-v1"
 
 

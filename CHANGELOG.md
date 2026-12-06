@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-06
+
 ### Added
 - **Calendar feeds (#278)** — a `text/calendar` body, a URL that ends in
   `.ics`, or a URL with an `ical` path segment returns parsed events
@@ -37,6 +39,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are process-local. See `.env.example`.
 
 ### Changed
+- Preserve events with a blank final UID when reconstructing a stored calendar.
+- Share HTTP contract selection among CLI, MCP, and Python. Preserve HTTP v1
+  and v2, scoped credentials, typed errors, and one execution request per call.
+- Share extraction quality checks across HTTP, browser, and archive acquisition.
+  Cache results after ledger acceptance. Keep the existing fallback modes and
+  standalone adapters.
+- Remove duplicate budget initialization and unused provider code. Use the
+  planner's provider deadline in both broker paths. Keep all 14 adapters.
+- Publish MCP Registry install metadata for the authenticated HTTP adapter.
+  The package supplies the executable name and the metadata supplies its MCP
+  dependency and required authority settings.
 - The gateway summarizer now sends model `auto` by default (previously
   `cheap`), waits up to 120 s, and falls back to the extractive summary on any
   gateway failure or empty answer instead of failing the workflow. With

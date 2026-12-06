@@ -3,6 +3,8 @@
 import hashlib
 import json
 import os
+import tomllib
+from pathlib import Path
 
 from click.testing import CliRunner
 
@@ -53,7 +55,8 @@ def test_release_version_is_current_without_rewriting_historical_manifest_fixtur
 ):
     from argus import __version__
 
-    assert __version__ == "1.6.5"
+    with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as source:
+        assert __version__ == tomllib.load(source)["project"]["version"]
     assert _manifest(tmp_path / "uv.lock")["package_version"] == "1.6.2"
 
 

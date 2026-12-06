@@ -1,4 +1,13 @@
 # Handoff
+
+## Argus 1.9.0 release
+
+The release source aligns package, API, and catalog versions, regenerates
+provider attestations, and updates the usage and operations guides.
+Verify [CI](https://github.com/Khamel83/argus/actions/workflows/ci.yml) on
+the merged source before tagging. Then follow the [release verification
+steps](docs/releasing.md#publish). The overnight checkpoint below is the
+last verified production runtime when this release was prepared.
 ## Overnight release — December 6, 2026
 
 - Live: source `2fc2b829ac48a30a2c09a6d0dd33dedff1bf37f8` contains the refactor and [#329](https://github.com/Khamel83/argus/pull/329). Live API, current, and known-good agree on the source. The two release records name image `sha256:e4680964b8e1287f206ce0a7bf0930fe240635f5573a403a371e54adbbb81b7b`.
@@ -10,7 +19,7 @@
 
 - Source: `25b19d0` contains the refactor. [Providers](https://github.com/Khamel83/argus/pull/319), [extraction](https://github.com/Khamel83/argus/pull/320), [transport](https://github.com/Khamel83/argus/pull/321), [deadlines](https://github.com/Khamel83/argus/pull/322), and [guides](https://github.com/Khamel83/argus/pull/323) merged. The package has 704 fewer Python lines. The refactor removes zero files.
 - Tests: all eight jobs passed in [cumulative CI](https://github.com/Khamel83/argus/actions/runs/47586217194). Each Python lane had 3,197 passes and 33 skips. The PostgreSQL lane passed 324 tests.
-- Release: the [final promotion](https://github.com/Khamel83/argus/actions/runs/47586217171) timed out at 4:19 PM PT with exit 78 at scorecard admission. The host log reports CPU pressure. Current, known-good, and the live API all report `ba188df`. After CPU capacity returns, recheck with `gh run rerun 47586217171 -R Khamel83/argus --failed`. After successful admission and soak, read back the live source and check one downstream retrieval result.
+- Earlier release attempt: the [December 5 promotion](https://github.com/Khamel83/argus/actions/runs/47586217171) timed out at 4:19 PM PT with exit 78 at scorecard admission. The host log reports CPU pressure. Current, known-good, and the live API all report `ba188df`. The December 6 result above supersedes this attempt.
 - Worktree: reuse `.worktrees/simplify-argus` for a follow-up. Keep it until release verification closes. The primary checkout has a protected edit.
 
 

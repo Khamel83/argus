@@ -1,3 +1,8 @@
+## Argus 1.9.0
+
+- [ ] Publish the GitHub release, PyPI wheel and source archive, MCP Registry entry, and Glama catalog entry. Follow [release verification](docs/releasing.md#publish).
+- [ ] Verify the 1.9.0 GHCR digest and Homelab runtime after the promotion soak.
+
 ## Argus simplification — December 5, 2026
 
 - [x] Remove unused provider code and duplicate budget setup. [PR #319](https://github.com/Khamel83/argus/pull/319).
@@ -12,7 +17,7 @@
 - [x] Ship the accepted-extraction fixes for https://github.com/Khamel83/argus/issues/259 (#260). Live on Homelab since 9:39 PM PT Nov 26 (source `1b4b5ad`, image `5760ffd5`). Rerun https://github.com/Khamel83/third-street/actions/runs/45948253498: 0 cache-read timeouts, but 16 `persistence_failed` from `AcceptanceConflictError` on cache replay of pre-#260 archive mirror rows.
 - [x] Promote #267 and #269. Live: source `dbbea122`, known-good 7:43 AM PT Nov 27 (third release; two earlier scorecard runs failed under CPU pressure). Third Street run 46028235147: 0 `persistence_failed`. #259 closed.
 - [x] #264 effect: live in production since 1:21 PM PT Nov 27, 2026. A config-only recreate of `argus` with the same image `dbbea122` added `ARGUS_PUBLIC_BROWSER_DOMAINS=lausd.org`. The promoter could not admit at 99.7% host CPU; record and restore steps: https://github.com/Khamel83/infra/issues/1928#issuecomment-7228475684. Production gates passed. Third Street run https://github.com/Khamel83/third-street/actions/runs/46070479061: `extraction_failed` 11 → 3, degraded 14 → 19, success 4. Evidence: https://github.com/Khamel83/argus/issues/264#issuecomment-7228874180.
-- [x] LAUSD `.ics` feeds still fail behind Cloudflare (3 rows): https://github.com/Khamel83/argus/issues/278. Done: https://github.com/Khamel83/argus/pull/329
+- [x] Ship calendar-feed parsing and guarded acquisition for [#278](https://github.com/Khamel83/argus/issues/278). [PR #329](https://github.com/Khamel83/argus/pull/329) reached production at `2fc2b82`. Live LAUSD feed retrieval remains unverified.
 - [x] #277 archive selection source reached production. The loaded source `ba188df` contains [PR #316](https://github.com/Khamel83/argus/pull/316). Its tests cover the live-page comparison. [Issue #277](https://github.com/Khamel83/argus/issues/277) is closed.
 - [ ] Indexed URL identity column for the accepted-extraction cache read (owner Nov 26: PR only, no production schema change). Low priority: the rerun had no cache-read timeouts.
 

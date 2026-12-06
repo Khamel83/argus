@@ -15,17 +15,17 @@ Retrieval platform for AI agents. Argus routes search across 14 providers, recov
 **Features at a glance:**
 
 - **Topology-aware acquisition** — Argus knows if it's on a residential IP or datacenter, routing search and extraction automatically to avoid blocks and minimize network hops.
-- **14 providers, one API** — free-first tier routing; providers with an exhausted budget are skipped automatically
-- **Zero-key start** — `pip install argus-search` gives you DuckDuckGo + Yahoo immediately, no accounts needed
+- **14 providers, one API** — shared routing with free-first defaults, egress policy, and budget checks
+- **Standalone development** — explicitly opt in to local search and extraction without a server
 - **SearXNG self-host = 70+ engines** — Google, Bing, Yahoo, Startpage, Ecosia, Qwant and more via one Docker container
-- **content extraction** — returns full page text with quality gates, not just links
+- **Content extraction** — HTTP, guarded browser rendering, and archive recovery share quality checks
 - **Opinionated retrieval workflows** — recover dead articles, capture important pages from a site, and build local docs-plus-research packs
 - **Argus-owned corpus storage** — runtime data goes to a writable user data directory, not your repo checkout
 - **Multi-turn sessions** — pass `session_id` for conversational context across searches
 - **Score attribution** — optionally show which providers contributed to each fused RRF score
 - **Usage dashboard** — inspect provider budgets, recent query volume, and machine-level usage at `/dashboard`
 - **4 search modes** — discovery, research, recovery, grounding
-- **Dead URL recovery** — `/recover-url` with Wayback Machine and archive fallbacks
+- **Dead URL recovery** — `/api/recover-url` finds replacement candidates, and extraction can recover archived text
 - **4 integration paths** — HTTP API, CLI, MCP server, Python SDK
 
 _Built for AI agent builders, RAG pipelines, and ops teams who need reliable search, capture, and local evidence without stitching APIs together._
@@ -35,14 +35,7 @@ _Built for AI agent builders, RAG pipelines, and ops teams who need reliable sea
 > Status: see the public [status page](docs/STATUS.md). Authorized maintainers
 > can use the private [argus-ops README](https://github.com/Khamel83/argus-ops/blob/main/README.md) for the latest dated reports.
 
-> **Current production checkpoint — September 7, 2026:** The authenticated
-> HTTP API and MCP adapter are operational, and sampled free search works
-> through SearXNG, Yahoo, and GitHub. DuckDuckGo is intermittent and fails
-> closed after acquisition-policy blocks. Production readiness is
-> `ready=true, degraded`; paid providers are not currently admitted until
-> their non-secret credential-version and account-scope bindings are recorded.
-> Browser capability and recovery metadata evidence remain open. See the
-> [current status matrix](docs/STATUS.md) before relying on a provider.
+See the [verified release and production status](https://github.com/Khamel83/argus/blob/main/docs/STATUS.md) for the current deployment and the scope of its checks.
 
 ## Contents
 
@@ -65,75 +58,42 @@ _Built for AI agent builders, RAG pipelines, and ops teams who need reliable sea
 
 ## Quickstart
 
-### Mode 1: Local CLI (zero config)
+### Connect to an Argus authority
+
+Install on Python 3.11 or later. Use the URL and scoped caller token assigned by the operator.
 
 ```bash
-pip install argus-search && argus search -q "python web frameworks"
+pip install argus-search
+export ARGUS_AUTHORITY_URL=https://argus.example
+export ARGUS_AUTHORITY_TOKEN=your-scoped-caller-token
+argus search -q "python web frameworks" --free
+argus extract -u "https://www.python.org/dev/peps/pep-0257/" --free
 ```
 
-That's it. DuckDuckGo handles the search — no accounts, no keys, no containers. You get unlimited free search from your laptop right now. Add API keys whenever you want more providers, or don't.
+For an MCP client on the same machine, install `argus-search[mcp]` and run
+`argus mcp serve` with those two variables in the client process. You can
+also set the client command to `uvx` and the arguments to
+`--from`, `argus-search[mcp]==1.9.0`, `argus`, `mcp`, `serve`.
+See [MCP client setup](https://github.com/Khamel83/argus/blob/main/docs/mcp-clients.md).
+
+### Try standalone development
 
 ```bash
-argus extract -u "https://example.com/article"       # extract clean text from any URL
-argus recover-article -u "https://example.com/dead-post"
-argus capture-site -u "https://docs.example.com"
-argus build-research-pack -t "example sdk" --official-url "https://docs.example.com"
+ARGUS_MCP_STANDALONE=true argus search -q "python web frameworks" --free
 ```
 
-Works on any machine with Python 3.11+ — laptop, Mac Mini, Raspberry Pi, cloud VM. Nothing to host.
+The local broker uses enabled providers such as DuckDuckGo, Yahoo, and
+GitHub. Upstream rate limits and network policy apply. Use the authority
+for the CLI article recovery, site capture, and research pack workflows.
 
-**For MCP (Claude Code, Codex, OpenCode, Cursor, VS Code):**
+### Run an authority
 
-```bash
-pipx install argus-search[mcp]
-export ARGUS_MCP_STANDALONE=true  # explicit development-only local broker
-argus mcp init --global --client all
-```
-
-That writes native config for Claude Code, Codex CLI, OpenCode, and Cursor. Restart the client after configuration. For manual stdio setup:
-
-```json
-{"mcpServers": {"argus": {"command": "argus", "args": ["mcp", "serve"], "env": {"ARGUS_MCP_STANDALONE": "true"}}}}
-```
-
-Or install from the [MCP Registry](https://registry.modelcontextprotocol.io/servers/io.github.Khamel83/argus):
-
-```json
-{
-  "mcpServers": {
-    "argus": {
-      "registryType": "pypi",
-      "identifier": "argus-search",
-      "runtimeHint": "uvx",
-      "env": {"ARGUS_MCP_STANDALONE": "true"}
-    }
-  }
-}
-```
-
-Standalone development needs no server or keys, but it must be explicitly
-enabled. Production MCP always delegates to an authenticated HTTP authority.
-
-See [MCP Client Setup](docs/mcp-clients.md) for exact config files, verification commands, remote HTTP setup, and troubleshooting.
-
-### Mode 2: Full Stack Server
-
-Got a Raspberry Pi running Pi-hole? A Mac Mini on your desk? An old laptop? That's enough to run the full stack — SearXNG (your own private search engine, disabled by default) plus local JS-rendering content extraction.
-
-```bash
-# Optional: tell Argus it has residential egress to optimize routing
-export ARGUS_EGRESS_TYPE=residential
-ARGUS_SEARXNG_ENABLED=true docker compose up -d    # SearXNG + Argus
-```
-
-| What you have | What you get |
-|--------------|-------------|
-| **Any machine with Python 3.11+** | DuckDuckGo + API providers (no server) |
-| **Home server / old laptop** (4GB+) | Everything — SearXNG, all providers, Crawl4AI, Obscura |
-| **Mac Mini M1+** (8GB+) | Full stack with headroom |
-| **Free cloud VM** (1GB) | SearXNG + search providers (use residential workers for extraction) |
-
-SearXNG takes 512MB of RAM and gives you a private Google-style search engine (disabled by default — set `ARGUS_SEARXNG_ENABLED=true`) that nobody can rate-limit, block, or charge for. It runs alongside Pi-hole on hardware millions of people already own.
+The repository's Compose file starts the Argus HTTP API and offers an
+optional Caddy profile. Configure the authority and credentials in `.env`
+before running `docker compose up -d`. To use SearXNG, run it separately
+and set `ARGUS_SEARXNG_ENABLED=true` and `ARGUS_SEARXNG_BASE_URL` to an
+address reachable from the Argus container. See
+[deployment and operations](https://github.com/Khamel83/argus/blob/main/docs/operations.md).
 
 ## Where Argus Writes Data
 
@@ -207,40 +167,23 @@ The repo includes `.python-version` with `3.12` so `uv`, `pyenv`, and similar to
 
 ## Providers
 
-| Provider | Credit type | Free capacity | Setup |
-|----------|------------|---------------|-------|
-| DuckDuckGo | Free (scraped) | Unlimited | None |
-| Yahoo | Free (scraped) | Unlimited | None — fragile, auto-skipped if broken |
-| SearXNG | Free (self-hosted, off by default) | Unlimited — 70+ engines¹ | Docker |
-| GitHub | Free (API) | Unlimited | None (token for higher rate limit) |
-| WolframAlpha | Free (API key) | 2,000 queries/month | [free key](https://developer.wolframalpha.com/) |
-| Brave Search | Monthly recurring | 2,000 queries/month | [dashboard](https://brave.com/search/api/) |
-| Tavily | Monthly recurring | 1,000 queries/month | [signup](https://app.tavily.com/sign-up) |
-| Exa | Monthly recurring | 1,000 queries/month | [signup](https://dashboard.exa.ai/signup) |
-| Linkup | Monthly recurring | 1,000 queries/month | [signup](https://linkup.so) |
-| Parallel AI | Monthly recurring | $5 credit with card on file, up to 5,000 searches/month | [signup](https://parallel.ai) |
-| Serper | One-time signup | 2,500 credits | [signup](https://serper.dev/signup) |
-| You.com | One-time signup | $20 credit | [platform](https://you.com/platform) |
-| Valyu | One-time signup | $10 credit | [platform](https://platform.valyu.ai) |
+| Argus tier | Providers |
+|---|---|
+| 0, free or self-hosted | DuckDuckGo, Yahoo, GitHub, SearXNG, WolframAlpha |
+| 1, recurring accounts | Brave, Tavily, Exa, Linkup, Parallel |
+| 3, one-time credit or paid | Serper, You.com, Valyu, SearchAPI |
 
-¹ SearXNG aggregates Google, Bing, Yahoo, Startpage, Ecosia, Qwant, Wikipedia, and 60+ more — all behind a single self-hosted endpoint. Run `docker compose up -d` on any machine with 512MB of free RAM.
-
-² WolframAlpha returns **computed answers** (math, unit conversions, factual lookups), not web search results. It only activates in `grounding` and `research` modes. Queries it can't compute (general web searches) return empty — no error, no health penalty.
-
-**7,000+ free queries/month** from recurring free-tier providers with API keys (WolframAlpha 2k + Brave 2k + Tavily 1k + Exa 1k + Linkup 1k), or **up to 12,000+** when Parallel's monthly credit is available to an eligible account with a card on file. DuckDuckGo, Yahoo, and GitHub have no monthly cap. SearXNG is disabled by default (enable in `.env`). Routing priority: **Tier 0** (free: SearXNG*, DuckDuckGo, Yahoo, GitHub, WolframAlpha) → **Tier 1** (monthly recurring: Brave, Tavily, Exa, Linkup, Parallel) → **Tier 3** (one-time: Serper, You.com, Valyu, SearchAPI). Budget-exhausted providers are skipped automatically.
-
-These are package-level provider tiers and advertised quotas, not proof of
-current production availability. The production authority fails closed for a
-credentialed provider until its registration fingerprint, account scope,
-budget, and approved test evidence are present. A protected key value alone
-does not prove that the current key works; see [docs/STATUS.md](docs/STATUS.md)
-for the live classification.
+Tier 0 goes first under the default routing policy. The authority also
+checks provider configuration, health, egress, budget, and evidence.
+SearXNG is off by default. WolframAlpha returns computed answers in
+grounding and research modes with an API key. See the
+[provider and extractor reference](https://github.com/Khamel83/argus/blob/main/docs/providers.md).
 
 ## HTTP API
 
-All endpoints prefixed with `/api`. OpenAPI docs at `http://localhost:8000/docs`.
+Retrieval and operator endpoints use the `/api` prefix. OpenAPI docs are at `http://localhost:8000/docs`.
 
-Local loopback calls can use the API without auth. Remote HTTP callers must send `ARGUS_API_KEY` as either `Authorization: Bearer ...` or `X-API-Key: ...`. Privileged routes under `/api/admin/*` require `ARGUS_ADMIN_API_KEY` (or fall back to `ARGUS_API_KEY` if no separate admin key is configured).
+Production retrieval requires a caller credential on every connection, including loopback. Send it as `Authorization: Bearer ...` or `X-API-Key: ...`. Use the configured admin credential for privileged routes.
 
 ```bash
 # Search
@@ -397,7 +340,7 @@ layer and set `ARGUS_ROOT_PATH` to the public prefix.
 ### CLI
 
 ```bash
-argus search -q "python web framework"              # zero-config, uses DuckDuckGo
+argus search -q "python web framework"              # uses the configured authority
 argus search -q "python web framework" --mode research -n 20
 argus search -q "python web framework" --free        # free providers only (no paid API calls)
 argus search -q "python web framework" --attribution # show per-provider score attribution
@@ -416,12 +359,12 @@ argus mcp serve                                      # start MCP server
 argus mcp init                                       # add MCP config to project
 ```
 
-All commands support `--json` for structured output.
+Retrieval commands such as `search`, `extract`, and `recover-url` accept `--json`. Use each command’s `--help` for its options.
 
 <details>
 <summary>How sessions work</summary>
 
-Pass `session_id` to any search call. Argus stores each query and extracted URL through the same SQLAlchemy repository used by the retrieval ledger (`ARGUS_DB_URL`, PostgreSQL in production and SQLite for direct local use). Reusing the same `session_id` gives the broker context from prior queries — follow-up searches are automatically refined using earlier conversation context. Sessions persist across restarts. Omit `session_id` for stateless, one-shot searches.
+Pass `session_id` to any search call. Argus stores each query and extracted URL through the same SQLAlchemy repository used by the retrieval ledger (`ARGUS_DB_URL`, PostgreSQL in production and SQLite for direct local use). Reusing the same `session_id` gives the broker context from prior queries — follow-up searches are automatically refined using earlier conversation context. Sessions persist across restarts. Omit `session_id` for one-shot searches. V2 sessions belong to the authenticated principal. V1 retains its compatibility session behavior.
 
 Legacy sessions from the former budget SQLite database can be reconciled
 without mutating the target first:
@@ -558,18 +501,23 @@ Pushing `main` does not publish PyPI. Package and MCP Registry publication happe
 
 **Transports**: `stdio` (default local adapter), `sse` (legacy remote), and
 `streamable-http` (modern remote, `"type":"http"` in config). Remote MCP
-transports require `ARGUS_API_KEY`; every transport delegates execution to
-`ARGUS_AUTHORITY_URL`.
+transport requires configured listener authentication. Every production
+transport delegates execution to `ARGUS_AUTHORITY_URL`. The remote
+adapter forwards the authenticated caller credential to the authority.
 
 Available tools:
 - HTTP-backed stdio and remote MCP: `search_web`, `extract_content`,
   `recover_url`, `expand_links`, `search_health`, `search_budgets`,
-  `recover_dead_article`, `capture_site`, and `build_research_pack`
+  `recover_dead_article`, `capture_site`, `build_research_pack`,
+  `get_workflow_status`, and `read_workflow_artifact`
+- Structured retrieval tools: `search_web_v2`, `extract_content_v2`,
+  `recover_url_v2`, and `expand_links_v2`. The tool version is separate
+  from the MCP transport protocol revision.
 - Explicit standalone development additionally exposes local-only
   `test_provider`, `cookie_health`, `valyu_answer`, path/file tools, and
   resources. These are intentionally absent from production adapters.
 
-`search_web` accepts `free_only=true` to restrict results to free (tier-0) providers only, and `include_attribution=true` to include per-provider score attribution in the Markdown response.
+`search_web` accepts `free_only=true` to restrict retrieval to free funding, and `include_attribution=true` to include per-provider score attribution in the Markdown response.
 
 
 ### Using Argus from MCP vs HTTP
@@ -591,48 +539,50 @@ The cross-service transport and role contract for the wider fleet
 [Maya's architecture documentation](https://github.com/Khamel83/maya/blob/main/docs/ARCHITECTURE.md).
 ### Python
 
-Direct broker and extraction imports are a standalone development convenience.
-Production Python callers use the authenticated HTTP API so all execution and
-durable accounting remain in one authority.
+Use the shared authenticated HTTP client for production retrieval. The
+following example runs inside an async function.
 
 ```python
-from argus.broker.router import create_broker
-from argus.models import SearchQuery, SearchMode
-from argus.extraction import extract_url
+import os
 
-broker = create_broker()
+from argus.authority import AuthorityClientConfig, HttpAuthorityClient, request_retrieval
 
-response = await broker.search(
-    SearchQuery(query="python web frameworks", mode=SearchMode.DISCOVERY, max_results=10),
-    compute_attribution=True,
+client = HttpAuthorityClient(
+    AuthorityClientConfig(
+        base_url=os.environ["ARGUS_AUTHORITY_URL"],
+        token=os.environ["ARGUS_AUTHORITY_TOKEN"],
+    )
 )
-for r in response.results:
-    print(f"{r.title}: {r.url} (score: {r.score:.3f})")
-    print(r.score_attribution)
-
-content = await extract_url(response.results[0].url)
-print(content.title)
-print(content.text)
+contract, response = await request_retrieval(
+    client,
+    "/search",
+    {"query": "python web frameworks", "max_results": 5, "free_only": True},
+    request_id_prefix="sdk",
+)
+print(contract, response)
 ```
+
+For standalone development, the direct `create_broker()` and
+`extract_url()` entry points remain available.
 
 ## Content Extraction
 
-Argus tries up to twelve methods to extract content from any URL: auth extraction for paywalls, then local extractors (trafilatura, Crawl4AI, Obscura, Playwright, residential IP), then external APIs (Jina, Valyu Contents, Firecrawl, You.com, Wayback, archive.is). Each attempt is quality-checked for completeness and garbage output. See [docs/providers.md](docs/providers.md) for the full extractor comparison.
+1. Fetch over HTTP and extract readable HTML with Trafilatura.
+2. Render eligible pages with the policy-controlled browser.
+3. Check Wayback and archive.is for saved copies.
 
-**Completeness assessment** runs automatically after every successful extraction. Argus scores five signals — trailing ellipsis, feed truncation markers ("Read more", WordPress RSS footers), mid-sentence endings, abrupt final paragraphs, and suspicious round word counts — and returns `is_complete`, `completeness_confidence`, and `truncation_type` alongside the text. When confidence is ≥ 85%, Argus continues trying the next extractor rather than returning a partial result; this means a trafilatura fetch that ends with "..." will automatically fall through to Playwright, Jina, Wayback, etc. Callers that already have text (e.g. RSS feed items) can use `POST /api/assess-content` to check completeness without triggering extraction.
+Authentication, residential egress, browser admission, and optional
+extractors follow policy. Archive-first mode checks saved copies before
+eligible external extractors. All generic stages share quality and
+completeness checks. A complete archive can replace a quality-passed live
+page if the archive is longer. YouTube and supported share links use
+specialized acquisition paths.
 
-**Obscura** (optional) is a lightweight Rust headless browser (~70MB binary, 30MB RAM) with built-in stealth mode — it sets `navigator.webdriver=undefined`, randomizes canvas/GPU/audio fingerprints per session, and blocks 3,520 tracker domains. This directly addresses bot detection on JS-heavy and anti-scraping sites that block standard Playwright/Chrome. No API key, no rate limit — fully local.
-
-Two ways to use it:
-
-| Mode | Setup | What you get |
-|------|-------|-------------|
-| **CLI extraction step** | Install binary on `$PATH` | Argus auto-detects it; stealth browser as fallback step before Playwright |
-| **CDP backend for Playwright** | Run `obscura serve --stealth --port 9222`, set `ARGUS_OBSCURA_CDP_URL=ws://127.0.0.1:9222` | Playwright uses Obscura as its browser engine — stealth + 30MB vs 200MB + DOM-to-Markdown output |
-
-Install the binary: [github.com/h4ckf0r0day/obscura/releases](https://github.com/h4ckf0r0day/obscura/releases)
-
-**Extract** gets the full text of a working URL and tells you whether that text is complete. **Recover-URL** finds alternatives when a URL is dead, paywalled, or radically changed.
+Calendar feeds return rendered text and structured events. The events
+appear in `events` on HTTP v1 and `result.events` on HTTP v2 and the
+structured MCP `extract_content_v2` tool. The legacy MCP tool displays
+rendered text. See the
+[extractor reference](https://github.com/Khamel83/argus/blob/main/docs/providers.md).
 
 ## Architecture
 
@@ -658,32 +608,17 @@ Add new providers or extractors with a single adapter file. See [CONTRIBUTING.md
 
 ### How a Query Works
 
-```
-query arrives → cache? → build provider queue → execute sequentially → RRF fuse → dedup → respond
-```
+The broker uses the same routing planner for compatibility and evidence
+retrieval. The planner orders providers by search mode, tier, egress, and
+budget policy. Execution applies capability, health, and spend checks
+before dispatch. The result pipeline deduplicates URLs, fuses provider
+ranks with reciprocal rank fusion, and attaches provenance. Callers can
+request the per-provider rank contribution.
 
-1. **Cache check.** `SearchCache` hashes the normalized query, mode, and whether attribution was requested (SHA256). Hit returns immediately with a TTL of 168 hours (7 days).
-
-2. **Provider queue.** `resolve_routing()` takes the mode-specific preference list and stable-sorts by tier: tier 0 (free) first, tier 1 (monthly) next, tier 3 (one-time) last. Example for discovery mode:
-   ```
-   searxng → duckduckgo → yahoo → github → brave → exa → tavily → linkup → parallel → serper → you → valyu
-   ```
-
-3. **Sequential execution with gates.** Each provider is checked in order. Four gates must pass before an API call:
-   - **Config** — is the provider enabled and configured (API key present)?
-   - **Health** — has it failed 5+ consecutive times (triggers 60-minute cooldown)?
-   - **Budget** — for tier 1+: is the budget exhausted? For tier 1 (monthly), pacing checks if the 7-day usage rate would drain the remaining budget in under a week — empty days bank headroom. For tier 3 (one-time), a lifetime counter gates access — exhaustion is the sole check.
-   - **Execute** — the actual HTTP call. Successes reset failure counters; failures increment them.
-
-4. **RRF fusion.** Results from all queried providers are merged using Reciprocal Rank Fusion (`k=60`). Each result's score is the sum of `1/(k + rank)` across every provider that returned it. Results appearing in multiple providers rank higher.
-
-5. **Dedup and truncate.** URLs are normalized (stripped `www.`, tracking params like `utm_*`, trailing slashes) and deduplicated. The merged list is truncated to `max_results` (default 10).
-
-6. **Cache and persist.** The authority writes the final response to its
-   in-memory cache and configured SQL repository (PostgreSQL in production,
-   SQLite for standalone development). Search results and extractions include
-   provenance metadata (`egress`, `machine`, `source_type`) for downstream
-   audit. Existing databases are upgraded additively at startup.
+The authority owns the configured SQL repository, durable sessions, and
+artifact paths. CLI, remote MCP, and the production Python SDK use that
+authority for retrieval. Standalone development uses a local broker
+and defaults to SQLite.
 
 ## Configuration
 
@@ -773,13 +708,13 @@ Avoid it when:
 Argus calls them for you — plus 13 other providers. You get one ranked, deduplicated result set instead of managing multiple API keys and stitching results together. Free providers are tried first, so you only burn credits when needed.
 
 **Can I run only one provider?**
-Yes. Set only the API key for the provider you want. All others are silently skipped. For zero-config, just install and go — DuckDuckGo + Yahoo handle search with no keys.
+Yes. For an explicit search selection, use `argus search --providers PROVIDER` or the HTTP `providers` field. The selected provider must pass the authority’s policy checks.
 
 **Do I need Docker?**
-No. `pip install argus-search` works immediately on any machine with Python 3.11+. Docker is only needed for SearXNG (set `ARGUS_SEARXNG_ENABLED=true` in `.env`) or Crawl4AI (local JS rendering).
+No. Install the package on Python 3.11 or later and connect to an authority or opt in to standalone development. You can run any self-hosted SearXNG instance separately.
 
 **Which Python version should contributors use?**
-Use Python 3.12 for repo development and verification: `uv sync --python 3.12 --extra dev --extra mcp` then `uv run pytest tests/ -v --tb=short`. The published package still supports Python 3.11+.
+Use Python 3.12 and the repository’s pinned environment. Run focused checks locally and use CI for the full suite. The published package supports Python 3.11 and later.
 
 **What is the safest way to deploy Argus on a network?**
 Use Tailscale or another private network, bind explicitly to the trusted interface, set `ARGUS_API_KEY`, and reserve `/api/admin/*` for `ARGUS_ADMIN_API_KEY`. Treat direct internet exposure as an advanced mode behind a reverse proxy.

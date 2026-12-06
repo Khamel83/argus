@@ -2,13 +2,7 @@
 
 The repository version and the published package version are separate until a release is published.
 
-October 22, 2026: [v1.6.5](https://github.com/Khamel83/argus/releases/tag/v1.6.5)
-is published to PyPI and the MCP Registry from source
-`f0386c760bfe05127a264540e4a79b373c71c123`.
-[Publish39737816197](https://github.com/Khamel83/argus/actions/runs/39737816197)
-passed both jobs. An isolated installation from PyPI verified1.6.5 and rejection
-of the reported legacy worker authentication bypass. Production container rollout
-is a separate operator acceptance boundary.
+See the [verified status](STATUS.md) for published versions and the production checkpoint.
 
 ## Version files
 
@@ -23,72 +17,51 @@ Keep these in sync for every release:
 - `uv.lock` — editable `argus-search` package version
 - `CHANGELOG.md` — release section
 
-CI checks `pyproject.toml` and both `server.json` versions. The other files are checked by tests and release review.
+The release contract script checks version alignment and MCP metadata.
+Regenerate the provider fixture attestations with each new package version.
 
 ## Preflight
 
 ```bash
-git status --short --branch
-pytest -q
-argus --version
-python3 -m build
-twine check dist/*
+uv lock
+mise run env-sync
+mise exec -- uv run --frozen python scripts/generate_provider_fixture_attestations.py --release-revision "argus-${VERSION}"
+mise run fixture-check
+mise exec -- uv run --frozen python scripts/verify_release_contract.py
+uv build
 ```
 
-For MCP-specific release work, also run:
-
-```bash
-argus mcp init --global --client all
-codex mcp list
-claude mcp list
-opencode mcp list --print-logs
-```
+Set `VERSION` to the intended package version. Install the wheel in an
+isolated environment. Check the CLI version and run MCP initialize and
+tools/list using inert authority settings. Let GitHub CI run the full suite.
 
 ## Publish
 
-The publish workflow lives at `.github/workflows/publish.yml`. It runs on:
-
-- GitHub release creation
-- manual `workflow_dispatch`
-
-The workflow builds the package, uploads to PyPI with `PYPI_API_TOKEN`, then publishes `server.json` to the MCP Registry using GitHub OIDC.
-
-Recommended release flow:
+After the approved release PR merges and GitHub CI passes, refresh the
+default branch and use the exact merged source to create the public release.
 
 ```bash
-git tag v1.6.2
-git push origin v1.6.2
-gh release create v1.6.2 --title "v1.6.2" --notes-file RELEASE_NOTES.md
+gh release create "v${VERSION}" --target "${MERGED_SHA}" --title "Argus ${VERSION}" --notes-file "${NOTES_FILE}"
 ```
 
-After the workflow completes, verify:
+[Publish](https://github.com/Khamel83/argus/actions/workflows/publish.yml)
+builds the package, uploads to PyPI, and then publishes the MCP Registry entry
+via GitHub OIDC. If PyPI succeeds and Registry publishing fails, retry the
+failed job. A tag by itself builds the container and the published GitHub
+release triggers the package workflow.
 
-```bash
-python3 -m pip index versions argus-search
-pipx upgrade argus-search
-argus --version
-```
+| Surface | Verification |
+|---|---|
+| GitHub | Release tag resolves to the reviewed source. |
+| PyPI | The exact version has a wheel and source archive. Install the wheel in a clean environment. |
+| MCP Registry | Read back the exact version, authority inputs, and validated launch command. |
+| GHCR | Read back the immutable image digest for the release source. |
+| Homelab | Compare the authenticated runtime and current and known-good receipts after the soak. |
+| Glama | Run native discovery against the release source and read back the catalog release. |
 
-Check:
-
-- PyPI: https://pypi.org/project/argus-search/
-- MCP Registry: https://registry.modelcontextprotocol.io/servers/io.github.Khamel83/argus
-
-The `v1.6.1` publish run completed successfully at:
-
-https://github.com/Khamel83/argus/actions/runs/26066266300
-
-## If PyPI is behind
-
-Do not assume a pushed `main` branch updates PyPI. PyPI updates only after the publish workflow succeeds.
-
-If PyPI is behind the repo:
-
-1. Confirm the intended release version.
-2. Confirm `CHANGELOG.md` describes the release.
-3. Run the preflight checks.
-4. Create a GitHub release or manually dispatch the publish workflow.
-5. Verify PyPI and MCP Registry after the workflow finishes.
+Use the checked [Glama build spec](../deploy/glama-build-spec.json) and
+[Glama startup procedure](evidence/2026-10-22-glama-startup-repair.md).
+Publish the native catalog result after the build and discovery pass.
 
 ## Immutable homelab promotion
 

@@ -13,15 +13,15 @@ See the [current production matrix](STATUS.md) for live provider state.
 ## Search providers
 
 Search providers live in `argus/providers/` and each implements `BaseProvider`.
-Tier ordering is enforced by `argus/broker/policies.py`; tier 0 is tried before
-tier 1 before tier 3.
+The default planner in `argus/broker/policies.py` prefers tier 0, then
+tier 1, then tier 3. Alternate configured routing policies can change that order.
 
 | Tier | Provider | Module | Default | Notes |
 |------|----------|--------|---------|-------|
 | 0 (free, no key) | DuckDuckGo | `duckduckgo.py` | Enabled | Scraped via `ddgs`. Rate-limited under heavy use. |
 | 0 (free, no key) | Yahoo | `yahoo.py` | Enabled | Scraped HTML. Fragile — auto-skipped when broken. |
-| 0 (free, self-hosted) | SearXNG | `searxng.py` | **Disabled** | 70+ engines behind one Docker container. Enable with `ARGUS_SEARXNG_ENABLED=true`. |
-| 0 (free API) | GitHub | `github.py` | Disabled | Higher rate limit with `ARGUS_GITHUB_API_KEY`. |
+| 0 (free, self-hosted) | SearXNG | `searxng.py` | **Disabled** | Run separately. Enable with `ARGUS_SEARXNG_ENABLED=true` and set `ARGUS_SEARXNG_BASE_URL`. |
+| 0 (free API) | GitHub | `github.py` | Enabled | Higher rate limit with `ARGUS_GITHUB_API_KEY`. |
 | 0 (free API, computed) | WolframAlpha | `wolfram.py` | Disabled | Returns computed answers (math, conversions). Only active in `grounding` and `research` modes. |
 | 1 (monthly recurring) | Brave | `brave.py` | Disabled | 2,000 free queries/month. |
 | 1 (monthly recurring) | Tavily | `tavily.py` | Disabled | 1,000 free queries/month. |
@@ -33,12 +33,10 @@ tier 1 before tier 3.
 | 3 (one-time credit) | Valyu | `valyu.py` | Disabled | $10 lifetime credit. USD budget tracking. |
 | 3 (one-time credit) | SearchAPI | `searchapi.py` | Disabled | Paid only. |
 
-"Disabled" in this package table means the provider is dormant until you set
-both its API key and `ARGUS_<PROVIDER>_ENABLED=true`. In production, the
-authenticated authority also requires registration fingerprints, account
-scope, budget, and approved evidence. Missing or unadmitted providers are
-silently skipped; do not bypass the production authority with a direct adapter
-call.
+Use the table to identify Argus budget tiers. Confirm terms and capacity
+with each provider. Optional credentialed providers require their key and
+enable setting. Production also checks registration fingerprints, account
+scope, budgets, and approved evidence before dispatch.
 
 ### Adding a provider
 
@@ -54,7 +52,8 @@ quality-passed live result only if the archive is complete and longer.
 
 A `text/calendar` response, or a URL whose path ends in `.ics` or has an
 `ical` segment, is a calendar feed. Argus parses that feed and returns the
-events (`summary`, `start`, `end`, `location`, `uid`) instead of page text.
+events (`summary`, `start`, `end`, `location`, `uid`) and rendered text. The
+HTTP v1 field is `events`; HTTP and structured MCP v2 use `result.events`.
 On an `ARGUS_PUBLIC_BROWSER_DOMAINS` host, Argus reads the feed with a
 same-origin fetch inside the admitted browser after that browser has passed
 the origin challenge.
@@ -64,23 +63,18 @@ The default mode tries eligible external extractors before archive lookup.
 The `archive_ingest` mode tries archives first. YouTube and supported share
 links use their own acquisition paths.
 
-The table lists individual adapters in the default order. Settings, spend
-authority, and egress can change which adapters Argus calls.
+| Stage | Policy and implementations |
+|---|---|
+| HTTP | Trafilatura is the primary HTML parser. Authorized cookies and residential egress follow their configured policies. |
+| Browser | Guarded Playwright Chromium renders eligible origins. Headed public-browser acquisition requires an allow-listed host. |
+| Archive | Wayback Machine and archive.is can recover text when the live page fails or is incomplete. URL recovery separately checks candidate links and may consult Archive.ph. |
 
-| Order | Step | Module | Setup | Notes |
-|-------|------|--------|-------|-------|
-| 1 | Auth extractor (paywall cookies) | `auth_extractor.py` | Cookie jar configured | Used when a `-d <domain>` hint is passed. |
-| 2 | trafilatura | `extractor.py` (built in) | None — pip dependency | Fast, no JS. The default success case. |
-| 3 | Crawl4AI | `crawl4ai_extractor.py` | `pip install "argus-search[crawl4ai]"` + `ARGUS_CRAWL4AI_ENABLED=true` | Local JS rendering. |
-| 4 | Obscura (stealth headless) | `obscura_extractor.py` | Install `obscura` binary on `$PATH` or set `ARGUS_OBSCURA_CDP_URL` | ~70MB binary, 30MB RAM, stealth fingerprinting. |
-| 5 | Playwright | `playwright_extractor.py` | `playwright install chromium` | Full Chromium. Can use Obscura as backend via CDP. |
-| 6 | Residential worker | `residential_extractor.py` | Run residential service on another machine | Routes through a residential IP for blocked sites. |
-| 7 | Jina Reader | external API | None (free token allotment) | URL → Markdown. |
-| 8 | Valyu Contents | `valyu_extractor.py` | `ARGUS_VALYU_API_KEY` | Tracks $0.001/URL against Valyu budget. |
-| 9 | Firecrawl | `firecrawl_extractor.py` | `ARGUS_FIRECRAWL_API_KEY` | |
-| 10 | You.com Contents | `you_extractor.py` | `ARGUS_YOU_CONTENTS_ENABLED=true` + `ARGUS_YOU_API_KEY` | |
-| 11 | Wayback Machine | `wayback_extractor.py` | None | Last-known archive. |
-| 12 | archive.is | `archive_extractor.py` | None | Final fallback. |
+The standalone path can use the optional Crawl4AI extractor or the
+Obscura subprocess. The production browser follows the Chromium and
+egress policy. Evidence mode skips Jina, Valyu Contents, and Firecrawl
+before dispatch. You.com Contents requires the enable setting, a key,
+and an admitted durable spend reservation. Existing optional adapters
+remain available where the selected execution policy permits them.
 
 ### Completeness assessment
 

@@ -1,83 +1,14 @@
-# LLM Overview — argus
+# Argus overview for agents
 
-> **What this file is for:** a machine-generated snapshot of repo state (recent
-> commits, env vars in use, top-level layout) intended for LLM agents that want
-> a quick situational summary without crawling the whole repo. It is regenerated
-> by a daily cron — **do not hand-edit this file**, your changes will be
-> overwritten. For the curated AI-agent guide see [AGENTS.md](AGENTS.md); for
-> user docs see [README.md](README.md); for the structured tool/CLI surface see
-> [llms.txt](llms.txt) and [llms-full.txt](llms-full.txt).
+Argus searches the internet, extracts readable content, recovers dead URLs,
+captures sites, and builds research packs. Use the authenticated HTTP
+authority for production retrieval. MCP and CLI use the same authority.
+The public status page records which release and operations have been
+verified.
 
-*Updated: 2026-05-10 07:35 UTC | Tier: standard | Auto-updated: daily cron*
-
-## What This Is
-Retrieval platform for AI agents. Argus routes search across 14 providers, recovers dead URLs, captures important site content, builds local docs-plus-research packs, and persists everything with traceable local artifacts.
-
-## Current State
-*Status: 🟢 active from local git history*
-
-**Active work:**
-- c55888a chore: bootstrap LLM-OVERVIEW files 2026-05-10
-- 591bcfb feat: persist workflow status and extraction mode
-- a6145b7 feat: improve MCP configuration automation and client support
-- c483015 docs: remove remaining machine-specific assumptions and update roadmap
-- ae8dda0 test: add comprehensive hardening tests for residential worker
-- 7493f57 chore: bump version to 1.6.0 and update changelog
-
-**Known issues:**
-- No known issue found in recent commit subjects or local TODO/BLOCKERS docs.
-
-**Recent changes (7 days):**
-- `c55888a chore: bootstrap LLM-OVERVIEW files 2026-05-10`
-- `2632e8c Merge pull request #4 from Khamel83/codex/argus-atlas-integration`
-- `591bcfb feat: persist workflow status and extraction mode`
-- `a6145b7 feat: improve MCP configuration automation and client support`
-- `8488dcc chore: align API and worker health with version 1.6.0`
-- `7753300 chore: final lint cleanup across core modules`
-- `5d08410 docs: finalize generic home server descriptions in AGENTS and CLAUDE`
-- `4efc75d chore: make startup scripts fully user-neutral and relative`
-- `53da034 docs: finalize repository-wide generic sync`
-- `3e81d42 docs: use generic user and path placeholders in service templates`
-- `5af71df docs: finalize generic examples and remove specific Tailscale IPs`
-- `6c99037 docs: complete topology-aware sync for LLM guides and service templates`
-- `f5df678 docs: finalize persistence and provenance descriptions in README`
-- `20d6376 chore: align root compose config and internal version with 1.6.0`
-- `c483015 docs: remove remaining machine-specific assumptions and update roadmap`
-- `ae8dda0 test: add comprehensive hardening tests for residential worker`
-- `541a6cc security: harden residential service against cookie leakage and timing attacks`
-- `7493f57 chore: bump version to 1.6.0 and update changelog`
-- `2cebf1a fix: complete centralized config for Jina and Firecrawl`
-- `75f8f59 docs: finalize topology-aware instructions and SQLite defaults`
-
-## Architecture
-- Stack marker: Python package/CLI
-- Stack marker: Docker Compose service
-- Stack marker: systemd service
-- Top-level entry: `AGENTS.md`
-- Top-level entry: `argus/`
-- Top-level entry: `argus.service`
-- Top-level entry: `argus_search.egg-info/`
-- Top-level entry: `CHANGELOG.md`
-- Top-level entry: `CLAUDE.md`
-- Top-level entry: `CODE_OF_CONDUCT.md`
-- Top-level entry: `CONTRIBUTING.md`
-
-## Key Commands
-- `python3 -m pytest  # run tests if configured`
-- `python3 -m pip install -e .  # editable install`
-- `docker compose up -d  # start compose service from the relevant service directory`
-- `git status --short`
-- `git log --oneline -5`
-
-## Dependencies
-- **Runs on:** Not declared in local repo evidence.
-- **Calls out to:** See repo docs and config files.
-- **Called by:** Not declared in local repo evidence.
-- **Environment settings:** See [the example configuration](.env.example).
-
-## Critical Rules
-- Preserve repo-local instructions in `AGENTS.md`, `CLAUDE.md`, or README when present.
-- Do not infer behavior from the repository name alone; verify against local docs and source.
-
-## Gotchas
-- Generated from local evidence only: git history, top-level structure, README/CLAUDE/AGENTS/docs, and env examples.
+- [Agent contract](AGENTS.md)
+- [Install and usage](README.md)
+- [Machine-readable entry points](llms.txt)
+- [Integration reference](llms-full.txt)
+- [Release and production status](docs/STATUS.md)
+- [Active work](TODO.md)

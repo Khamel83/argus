@@ -13,7 +13,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "brave",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -32,7 +32,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:f014452d14e959795b8a7301021dae9fac914db7bf6254db"
+      "evidence_ref": "attestation:da402315ffae5a430ae91c031de7a74ddbe7bb7eee5b18bd"
     },
     "duckduckgo": {
       "attestation": {
@@ -45,7 +45,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "duckduckgo",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -64,7 +64,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:bc252384b1c1a9820c789938abc134be037a626c25b5b1aa"
+      "evidence_ref": "attestation:389ebfd394296fcda805ac88a96fcf27be54705c0a1d89e4"
     },
     "exa": {
       "attestation": {
@@ -77,7 +77,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "exa",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -96,7 +96,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:ea0e375d13a2f1bc65557e98a40d7cd4aa0ca042d21f987b"
+      "evidence_ref": "attestation:6ffd4348a7ed5f3c44802d79f63877be2a173a3221472433"
     },
     "github": {
       "attestation": {
@@ -109,7 +109,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "github",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -128,7 +128,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:c503ce0e0a90ffd8eefe8f8a65e4e6eb298e2fae09f65758"
+      "evidence_ref": "attestation:ad8303661dd4e1f7a2732e63c5323ab9bacdfbea5a89e8f1"
     },
     "linkup": {
       "attestation": {
@@ -141,7 +141,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "linkup",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -160,7 +160,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:6a9ef8506ed9b2078cff65f59a9ea556cc2064576aff39b9"
+      "evidence_ref": "attestation:b91d34256f2de8d5097fe5b3fa73b65e42608455dcfb6a8c"
     },
     "parallel": {
       "attestation": {
@@ -173,7 +173,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "parallel",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -192,7 +192,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:fad5d3f5acfc451e0f8787772096a74a54cae46a9df5fc61"
+      "evidence_ref": "attestation:0b742184ea5d8a43a3b6af5dc7a3c0caff0bf18d4a8db01b"
     },
     "searchapi": {
       "attestation": {
@@ -205,7 +205,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "searchapi",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -224,7 +224,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:e41dce0389a3e0fac47b1aad5dcc2c8cbb17076636f5fbf6"
+      "evidence_ref": "attestation:7390a334656f629267445515c94c0dd68be27780627215c0"
     },
     "searxng": {
       "attestation": {
@@ -237,7 +237,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "searxng",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -256,7 +256,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:3298950db67451b2f8c4f2adc5a2454d3714ade14b3ce7df"
+      "evidence_ref": "attestation:2c90f227cf47880f560a7e28190e30037bc4730c7656a08d"
     },
     "serper": {
       "attestation": {
@@ -269,7 +269,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "serper",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -288,7 +288,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:ab60d7b64971290d6e8e8f8f3e9581dc7b8f76b6e8b6ad95"
+      "evidence_ref": "attestation:29a20bd1cb11dec8734e277e138c5702e10ccdade5d283b2"
     },
     "tavily": {
       "attestation": {
@@ -301,7 +301,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "tavily",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -320,7 +320,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:ceceae6c366036ed83144ace851378b50d40c226998e43d2"
+      "evidence_ref": "attestation:135b389d501b78183a3404edd1e487fbd427e6ab2950a3fa"
     },
     "valyu": {
       "attestation": {
@@ -333,7 +333,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "valyu",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -352,7 +352,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:0e0ed514e7e901a3dfc3f78aa68783f50bbf0dfb5ad1eb91"
+      "evidence_ref": "attestation:69163fd7619010b151a63098582d918bd700d7cecb4aa8f6"
     },
     "wolfram": {
       "attestation": {
@@ -365,7 +365,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "wolfram",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -384,7 +384,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:ae1a8cd706710e2f0957e77f476a86c1deb77592eea653b3"
+      "evidence_ref": "attestation:b60d8bd70bbfec6c523ec4012157b33759f40c3c7e10269f"
     },
     "yahoo": {
       "attestation": {
@@ -397,7 +397,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "yahoo",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -416,7 +416,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:f9a743e672a5a7d1163a1aeb30bf16a5cf04137069a86d97"
+      "evidence_ref": "attestation:badc516e306653e704ae2384f270c64813c0b27907cb4626"
     },
     "you": {
       "attestation": {
@@ -429,7 +429,7 @@
         "golden_contract_sha256": "efb1f78792c0e22e467b89f705dcbf913d645886eb29ed5b3d8dff87bf76d5a0",
         "provider": "you",
         "provider_contract": "2026-07-27-v1",
-        "release": "argus-1.6.5",
+        "release": "argus-1.9.0",
         "request_contract": "search-query-v1",
         "response_contract": "provider-batch-v1",
         "shared_adapter_sha256": "2482c3eac5b8c75354bd961984163d17415fd4c81b384cef1ccf3f2216915b04",
@@ -448,9 +448,9 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:7c1c075b550e0e75f6bef4c96eaa03c096bcd259043f43fd"
+      "evidence_ref": "attestation:77af56de0e4389b6256651e5b8dcae41772fb59499214d89"
     }
   },
-  "release_revision": "argus-1.6.5",
+  "release_revision": "argus-1.9.0",
   "schema_version": 1
 }
