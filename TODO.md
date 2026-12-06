@@ -1,10 +1,19 @@
+## Argus simplification — December 5, 2026
+
+- [x] Remove unused provider code and duplicate budget setup. [PR #319](https://github.com/Khamel83/argus/pull/319).
+- [x] Consolidate extraction quality checks and stage execution. [PR #320](https://github.com/Khamel83/argus/pull/320).
+- [x] Share retrieval transport across CLI, MCP, and Python. [PR #321](https://github.com/Khamel83/argus/pull/321).
+- [x] Use the planner's provider deadline in both broker paths. [PR #322](https://github.com/Khamel83/argus/pull/322).
+- [x] Remove unused settings from the examples and update the extraction guides. [PR #323](https://github.com/Khamel83/argus/pull/323).
+- [ ] Verify a guarded release and one downstream retrieval result from the refactored source. [Release for `25b19d0`](https://github.com/Khamel83/argus/actions/runs/47586217171).
+
 ## Third Street caller faults (#259) — November 26, 2026
 
 - [x] Ship the accepted-extraction fixes for https://github.com/Khamel83/argus/issues/259 (#260). Live on Homelab since 9:39 PM PT Nov 26 (source `1b4b5ad`, image `5760ffd5`). Rerun https://github.com/Khamel83/third-street/actions/runs/45948253498: 0 cache-read timeouts, but 16 `persistence_failed` from `AcceptanceConflictError` on cache replay of pre-#260 archive mirror rows.
 - [x] Promote #267 and #269. Live: source `dbbea122`, known-good 7:43 AM PT Nov 27 (third release; two earlier scorecard runs failed under CPU pressure). Third Street run 46028235147: 0 `persistence_failed`. #259 closed.
 - [x] #264 effect: live in production since 1:21 PM PT Nov 27, 2026. A config-only recreate of `argus` with the same image `dbbea122` added `ARGUS_PUBLIC_BROWSER_DOMAINS=lausd.org`. The promoter could not admit at 99.7% host CPU; record and restore steps: https://github.com/Khamel83/infra/issues/1928#issuecomment-7228475684. Production gates passed. Third Street run https://github.com/Khamel83/third-street/actions/runs/46070479061: `extraction_failed` 11 → 3, degraded 14 → 19, success 4. Evidence: https://github.com/Khamel83/argus/issues/264#issuecomment-7228874180.
 - [ ] LAUSD `.ics` feeds still fail behind Cloudflare (3 rows): https://github.com/Khamel83/argus/issues/278.
-- [ ] A shorter archive copy wins over a longer live page that is marked incomplete (www.lausd.org: 121 Wayback words over 397 live words): https://github.com/Khamel83/argus/issues/277. Source fix: https://github.com/Khamel83/argus/pull/316. An archive copy replaces a quality-passed page only when it is strictly longer and complete. Not deployed.
+- [x] #277 archive selection source reached production. The loaded source `ba188df` contains [PR #316](https://github.com/Khamel83/argus/pull/316). Its tests cover the live-page comparison. [Issue #277](https://github.com/Khamel83/argus/issues/277) is closed.
 - [ ] Indexed URL identity column for the accepted-extraction cache read (owner Nov 26: PR only, no production schema change). Low priority: the rerun had no cache-read timeouts.
 
 ## November 8 — ARG-QS-02 release proof complete

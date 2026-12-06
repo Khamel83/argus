@@ -1,3 +1,15 @@
+## Argus simplification — December 5, 2026
+
+Omar approved the [refactor plan](https://reports.khamel.com/argus/refactor-plan/)
+at 3:32 PM PT. Extraction shares quality checks for HTTP, browser, and archive
+results. Default and archive-first modes share external provider execution.
+CLI and MCP share HTTP contract selection with the Python HTTP client.
+The HTTP authority uses the existing operation service.
+The PostgreSQL, SQLite, and corpus layouts remain compatible.
+
+See [the handoff](HANDOFF.md#argus-simplification--december-5-2026) for source,
+tests, and release evidence.
+
 ## November 8 — ARG-QS-02 release proof complete
 
 Reviewed exact-source handoff is installed and a genuinely new digest passed
