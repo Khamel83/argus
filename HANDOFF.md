@@ -18,7 +18,7 @@
   raising the CPU admission limit from 70% to 98% for attempt 3.
   The temporary limit ran from 10:25 to 10:32 AM PT, with a 25-minute
   automatic restore. The original file's checksum matched after restore.
-  The hourly monitor stops after the verification record merges.
+  The Mac hourly monitor stopped after [PR #339](https://github.com/Khamel83/argus/pull/339) merged.
 - Glama: Omar deferred the catalog on December 6. The frozen build command
   and stdio discovery passed locally.
   Open the [Glama build settings](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile)

@@ -1,8 +1,6 @@
 # Providers and Extractors
 
-This page is a fuller reference for the search providers and content extractors
-behind Argus. For the short version with budgets and signup links see the
-**Providers** section of [../README.md](../README.md).
+See the [quickstart](../README.md#quickstart) to make your first search.
 
 The tables below describe package defaults and provider contracts. They do not
 claim that every provider is currently admitted in production. Production

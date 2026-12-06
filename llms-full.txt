@@ -15,10 +15,11 @@ set `ARGUS_MCP_STANDALONE=true` to use the in-process broker and local SQLite.
 The HTTP authority serves OpenAPI at `/docs`. Send a scoped token with
 `Authorization: Bearer …`. Compatibility endpoints include
 `POST /api/search`, `POST /api/extract`, `POST /api/expand`, and
-`POST /api/recover-url`. The corresponding `/api/v2` routes return an
-outcome envelope with structured results. V2 sessions belong to the caller's
+`POST /api/recover-url`. With the evidence authority enabled, the corresponding `/api/v2` routes
+return an outcome envelope with structured results. V2 sessions belong to the caller's
 authenticated principal. In Python, use `argus.authority.HttpAuthorityClient`
-and `request_retrieval` to select the authority's contract.
+and `request_retrieval` to select the authority's contract. See the
+[usage guide](https://github.com/Khamel83/argus/blob/main/docs/usage.md).
 
 ## MCP
 
