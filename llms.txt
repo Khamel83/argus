@@ -1,6 +1,6 @@
 # Argus
 
-> Search infrastructure for AI agents. 14 providers with topology-aware routing, RRF ranking, 12-step content extraction with completeness assessment, rich provenance tracking (egress/machine), retrieval workflows, and budget enforcement. Works immediately with DuckDuckGo + Yahoo (no API keys). API keys provide 7,000+ free monthly queries, or up to 12,000+ when Parallel's monthly credit is available to an eligible account with a card on file.
+> Search infrastructure for AI agents. 14 providers with topology-aware routing, RRF ranking, content extraction with completeness assessment, rich provenance tracking (egress/machine), retrieval workflows, and budget enforcement. Works immediately with DuckDuckGo + Yahoo (no API keys). API keys provide 7,000+ free monthly queries, or up to 12,000+ when Parallel's monthly credit is available to an eligible account with a card on file.
 
 ## Installation
 
@@ -47,7 +47,7 @@
 
 ## Content Extraction
 
-> 12-step fallback chain: auth → trafilatura → Crawl4AI → Obscura → Playwright → residential → Jina → Valyu Contents → Firecrawl → You.com Contents → Wayback → archive.is
+> HTTP parsing, browser rendering, and archive lookup use shared quality checks. See docs/providers.md for the fallback order and optional adapters.
 > Completeness assessment after every step: detects feed truncation, trailing ellipsis, abrupt endings
 > Quality gates between every step. SSRF protection. Domain rate limiting (10 req/min). Cookie auth for paywalls.
 

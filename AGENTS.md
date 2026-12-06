@@ -9,14 +9,14 @@
 
 ## Overview
 
-Search infrastructure for AI agents: 14 providers, topology-aware routing, WolframAlpha computed answers, and a 12-step content extraction chain. Provider adapters: SearXNG (self-hosted, aggregates 70+ engines, disabled by default), DuckDuckGo, Yahoo (scraped), GitHub, WolframAlpha (free API, computed answers), Brave, Tavily, Exa, Linkup, Parallel AI (monthly credit for eligible accounts with a card on file), Serper, You.com, Valyu, SearchAPI. Tier-based routing: free providers first, monthly recurring next, one-time credits last. Budget enforcement skips exhausted providers automatically. Multi-turn sessions use the configured SQL repository.
+Search infrastructure for AI agents: 14 providers, topology-aware routing, WolframAlpha computed answers, and a content extraction chain. Provider adapters: SearXNG (self-hosted, aggregates 70+ engines, disabled by default), DuckDuckGo, Yahoo (scraped), GitHub, WolframAlpha (free API, computed answers), Brave, Tavily, Exa, Linkup, Parallel AI (monthly credit for eligible accounts with a card on file), Serper, You.com, Valyu, SearchAPI. Tier-based routing: free providers first, monthly recurring next, one-time credits last. Budget enforcement skips exhausted providers automatically. Multi-turn sessions use the configured SQL repository.
 
 ## Features
 - **Topology-aware acquisition** — Argus knows if it's on a residential IP or datacenter, routing search and extraction automatically to avoid blocks and minimize network hops.
 - **Adaptive Domain Memory** — Learns which domains fail from datacenter IPs but succeed from residential ones, automatically routing future requests for those domains to residential egress.
 - **Universal Provenance** — Every search result and extraction is tagged with `egress` (residential|datacenter), `machine`, and `source_type`.
 - **Intelligent Routing** — Tier-based routing: free providers first, monthly recurring next, one-time credits last. Budget enforcement skips exhausted providers automatically.
-- **12-step Extraction** — Trafilatura → Crawl4AI → Playwright → Jina → Valyu → Firecrawl → You → Archive with quality gates and completeness assessment.
+- **Content extraction** uses HTTP parsing, browser rendering, and archive lookup.
 
 ## Two Deployment Tiers
 
@@ -74,7 +74,7 @@ Caller (CLI/HTTP/MCP/Python)
       → provider executor (budget → health → search → provenance injection)
     → result pipeline (cache → dedupe → RRF ranking → response)
   → SessionStore (optional, per-request)
-  → Extractor (12-step chain with topology awareness)
+  → Extractor (HTTP, browser, and archive tiers)
     → Adaptive Domain Memory (shared production PostgreSQL)
 
 MCP/CLI callers → authenticated HTTP API above (no local broker/browser/DB)
@@ -84,7 +84,7 @@ MCP/CLI callers → authenticated HTTP API above (no local broker/browser/DB)
 |--------|---------------|
 | `argus/broker/` | Tier-based routing, ranking, topology-aware search, caching, budgets |
 | `argus/providers/` | Provider adapters with egress/machine metadata injection |
-| `argus/extraction/` | 12-step extraction with topology awareness, adaptive domain memory, and quality gates |
+| `argus/extraction/` | Extraction with topology awareness, adaptive domain memory, and quality gates |
 | `argus/api/` | FastAPI HTTP endpoints with provenance metadata |
 | `argus/cli/` | Click CLI commands (supports `--json` provenance) |
 | `argus/mcp/` | MCP server for LLM integration with rich provenance tools |
@@ -109,12 +109,8 @@ MCP/CLI callers → authenticated HTTP API above (no local broker/browser/DB)
 
 ## Content Extraction
 
-12-step fallback chain with quality gates and completeness assessment between every step:
-
-```
-trafilatura → Crawl4AI → Obscura → Playwright → Jina Reader →
-Valyu Contents → Firecrawl → You.com Contents → Wayback Machine → archive.is
-```
+See [provider and extraction policy](docs/providers.md#content-extractors)
+when you change a fallback, its order, or its acceptance rules.
 
 ## Multi-Turn Sessions
 
