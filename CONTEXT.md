@@ -5,9 +5,11 @@ as 1.9.0. The published distribution, MCP catalogs, and Homelab promotion
 each have their own checks in the [release guide](docs/releasing.md).
 GitHub, PyPI, and the MCP Registry serve 1.9.0 from release source `6ea5a75`.
 GHCR serves the verified candidate image. The Homelab attempt stopped at
-scorecard capacity admission before cutover. The current deployment still
+scorecard capacity admission before cutover. The 2:40 AM PT retry hit
+the same capacity limit. The current deployment still
 serves the earlier refactored source `2fc2b82`. See the
-[public status](docs/STATUS.md).
+[public status](docs/STATUS.md). Omar deferred the Glama catalog on
+December 6 and asked to focus on Homelab.
 
 ## Argus simplification — December 5, 2026
 
