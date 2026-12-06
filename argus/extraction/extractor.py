@@ -45,7 +45,8 @@ from argus.acquisition.guarded import (
 from argus.config import get_config
 from argus.contracts import CanonicalOutcome
 from argus.extraction.cache import ExtractionCache
-from argus.extraction.completeness import assess_completeness
+from argus.extraction.calendar import interpret_calendar_response
+from argus.extraction.completeness import CompletenessResult, assess_completeness
 from argus.extraction.models import ExtractedContent, ExtractionAttempt, ExtractorName
 from argus.extraction.quality_gate import QualityGate
 from argus.extraction.soft_404 import is_soft_404
@@ -127,6 +128,21 @@ def _accepted_cache_identity(
         freshness_window_seconds=604_800,
         original_evidence_ref=None,
     )
+
+
+def _completeness_for(result: ExtractedContent, url: str) -> CompletenessResult:
+    """Score article text, and treat a parsed calendar feed as complete."""
+
+    if getattr(result, "events", None):
+        return CompletenessResult(
+            is_complete=True,
+            confidence=0.05,
+            truncation_type="clean",
+            signals=["calendar_feed"],
+            word_count=result.word_count,
+            recommended_action="use_as_is",
+        )
+    return assess_completeness(result.text, url)
 
 
 def _run_quality_gate(
@@ -301,6 +317,23 @@ async def _extract_trafilatura(url: str, timeout: int = 10) -> ExtractedContent:
     downloaded = resp.text
     if not downloaded:
         return ExtractedContent(url=url, error="trafilatura: failed to fetch URL")
+
+    content_type = ""
+    headers = getattr(resp, "headers", None)
+    if isinstance(headers, dict):
+        content_type = headers.get("content-type", "") or headers.get("Content-Type", "")
+    elif headers is not None:
+        getter = getattr(headers, "get", None)
+        if callable(getter):
+            content_type = getter("content-type", "") or ""
+    calendar = interpret_calendar_response(
+        final_url or url,
+        downloaded,
+        content_type=str(content_type),
+        extractor=ExtractorName.TRAFILATURA,
+    )
+    if calendar is not None:
+        return calendar
 
     extracted = await loop.run_in_executor(None, trafilatura.bare_extraction, downloaded)
     normalized = normalize_trafilatura_result(extracted)
@@ -534,7 +567,14 @@ async def _extract_url_unpersisted(
         return result
 
     def passes_quality(result: ExtractedContent | None, name: str) -> bool:
-        if result is None or not result.text or result.error:
+        if result is None or result.error:
+            return False
+        if getattr(result, "events", None):
+            result.quality_passed = True
+            result.quality_reason = None
+            result.extractors_tried = list(extractors_tried)
+            return True
+        if not result.text:
             return False
         passed, reason = _run_quality_gate(
             result.text, url, name, content_type=content_type
@@ -714,7 +754,7 @@ async def _extract_url_unpersisted(
         result.extractors_tried = list(extractors_tried)
         if passes_quality(result, "playwright"):
             track_quality_pass(result)
-            result.completeness_result = assess_completeness(result.text, url)
+            result.completeness_result = _completeness_for(result, url)
             return result
         # A share page has no recoverable static fallback: report the browser
         # outcome (browser unavailable, login wall, or failed quality) instead
@@ -751,7 +791,7 @@ async def _extract_url_unpersisted(
                 if res_result.text and not res_result.error:
                     if passes_quality(res_result, "residential"):
                         track_quality_pass(res_result)
-                        res_result.completeness_result = assess_completeness(res_result.text, url)
+                        res_result.completeness_result = _completeness_for(res_result, url)
                         if not _should_continue_for_completeness(res_result, step=6):
                             logger.info("Extracted %s via residential (%d words)", url[:60], res_result.word_count)
                             if domain:
@@ -773,7 +813,7 @@ async def _extract_url_unpersisted(
             )
             if passes_quality(result, "auth"):
                 track_quality_pass(result)
-                result.completeness_result = assess_completeness(result.text, url)
+                result.completeness_result = _completeness_for(result, url)
                 if not _should_continue_for_completeness(result, step=1):
                     logger.info("Extracted %s via auth (%d words)", url[:60], result.word_count)
                     return result
@@ -807,7 +847,7 @@ async def _extract_url_unpersisted(
             result = await run_attempt(step_name, current_extractor, url)
             if passes_quality(result, step_name):
                 track_quality_pass(result)
-                result.completeness_result = assess_completeness(result.text, url)
+                result.completeness_result = _completeness_for(result, url)
                 if not _should_continue_for_completeness(result, step=step_num):
                     logger.info("Extracted %s via %s (%d words)", url[:60], step_name, result.word_count)
                     return result
@@ -873,7 +913,7 @@ async def _extract_url_unpersisted(
                     causal_failures.append(result.failure)
                 if passes_quality(result, step_name):
                     track_quality_pass(result)
-                    result.completeness_result = assess_completeness(result.text, url)
+                    result.completeness_result = _completeness_for(result, url)
                     if step_name == "jina":
                         _track_jina_usage(result.word_count)
                     if not _should_continue_for_completeness(result, step=step_num):
@@ -908,7 +948,7 @@ async def _extract_url_unpersisted(
 
             result = await run_attempt(step_name, extractor_func, url)
             if passes_quality(result, step_name):
-                result.completeness_result = assess_completeness(result.text, url)
+                result.completeness_result = _completeness_for(result, url)
                 # A short or still-incomplete archive copy must not hide a
                 # quality-passed page already in hand (#277).
                 if _archive_replaces_quality_result(result, best_quality_result):
@@ -952,7 +992,7 @@ async def _extract_url_unpersisted(
         best_result.extractors_tried = extractors_tried
         best_result.attempts = list(attempts)
         if best_result.text and best_result.completeness_result is None:
-            best_result.completeness_result = assess_completeness(best_result.text, url)
+            best_result.completeness_result = _completeness_for(best_result, url)
         logger.warning(
             "All quality gates failed for %s, returning best (%d words via %s)",
             url[:60], best_result.word_count, best_result.extractor,
@@ -1329,8 +1369,8 @@ def _finalize_accepted_extraction(
             preflight_authority_ref = "extraction-preflight-unclassified-v1"
     artifact = None
     if result.text:
-        completeness = result.completeness_result or assess_completeness(
-            result.text, url
+        completeness = result.completeness_result or _completeness_for(
+            result, url
         )
         artifact = ArtifactEvaluation(
             artifact_ref=f"artifact-{run_id}",

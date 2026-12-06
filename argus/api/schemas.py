@@ -316,11 +316,22 @@ class ExtractionRejectionSchema(BaseModel):
     total_latency_ms: int = Field(ge=0)
 
 
+class CalendarEventResponse(BaseModel):
+    """One event from a public iCalendar feed."""
+
+    summary: str = ""
+    start: str = ""
+    end: str = ""
+    location: str = ""
+    uid: str = ""
+
+
 class ExtractResponse(BaseModel):
     extraction_run_id: Optional[str] = None
     url: str
     title: str = ""
     text: str = ""
+    events: list[CalendarEventResponse] = Field(default_factory=list)
     author: str = ""
     date: Optional[str] = None
     word_count: int = 0

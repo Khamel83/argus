@@ -17,6 +17,7 @@ import asyncio
 import importlib.util
 import os
 import subprocess
+from urllib.parse import urljoin, urlsplit
 
 from argus.acquisition.browser_policy import (
     ADMISSION_BASIS_PUBLIC_BROWSER_EXCEPTION,
@@ -26,6 +27,11 @@ from argus.acquisition.browser_policy import (
     install_browser_policy,
 )
 from argus.acquisition.guarded import GuardedAcquisitionError, guarded_browser_session
+from argus.extraction.calendar import (
+    content_type_is_calendar,
+    interpret_calendar_response,
+    url_is_calendar,
+)
 from argus.extraction.models import ExtractedContent, ExtractorName
 from argus.extraction.share_links import (
     SHARE_RENDER_SETTLE_SECONDS,
@@ -352,6 +358,227 @@ async def _settle_share_render(page, timeout_ms: int) -> None:
     await asyncio.sleep(SHARE_RENDER_SETTLE_SECONDS)
 
 
+# Read the feed from the admitted browser so a text/calendar response is the
+# raw iCalendar body, not the empty document innerText of a download.
+_CALENDAR_FETCH_SCRIPT = """async (targetUrl) => {
+    const response = await fetch(targetUrl, {
+        credentials: 'same-origin',
+        redirect: 'follow',
+        cache: 'no-store',
+    });
+    const contentType = response.headers.get('content-type') || '';
+    const declared = Number(response.headers.get('content-length') || '0');
+    if (declared > 2000000) {
+        return {status: response.status, contentType, body: '', url: response.url, tooLarge: true};
+    }
+    const body = await response.text();
+    if (body.length > 2000000) {
+        return {status: response.status, contentType, body: '', url: response.url, tooLarge: true};
+    }
+    return {status: response.status, contentType, body, url: response.url, tooLarge: false};
+}"""
+
+
+def _same_http_origin(left: str, right: str) -> bool:
+    """Return whether two URLs share an HTTP origin."""
+
+    try:
+        source = urlsplit(left)
+        target = urlsplit(right)
+    except ValueError:
+        return False
+    if source.scheme not in {"http", "https"} or target.scheme not in {"http", "https"}:
+        return False
+    source_port = source.port or (443 if source.scheme == "https" else 80)
+    target_port = target.port or (443 if target.scheme == "https" else 80)
+    return (
+        source.scheme == target.scheme
+        and (source.hostname or "").lower() == (target.hostname or "").lower()
+        and source_port == target_port
+    )
+
+
+def _navigation_content_type(response) -> str:
+    if response is None:
+        return ""
+    headers = getattr(response, "headers", None)
+    if callable(headers):
+        try:
+            headers = headers()
+        except Exception:
+            return ""
+    getter = getattr(headers, "get", None)
+    if not callable(getter):
+        return ""
+    value = getter("content-type", "") or getter("Content-Type", "")
+    return value if isinstance(value, str) else ""
+
+
+_MAX_CALENDAR_REDIRECTS = 5
+_REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+_BLANK_DOCUMENT_URLS = frozenset({"", "about:blank"})
+
+
+class _CalendarRequestRefusal(Exception):
+    """The context client stopped before it requested an unchecked URL."""
+
+    def __init__(self, error: str) -> None:
+        super().__init__(error)
+        self.error = error
+
+
+def _response_header(headers, name: str) -> str:
+    getter = getattr(headers, "get", None)
+    if not callable(getter):
+        return ""
+    for key in (name, name.lower(), name.title()):
+        value = getter(key, "")
+        if isinstance(value, str) and value:
+            return value
+    return ""
+
+
+def _calendar_redirect_refusal(feed_url: str, target: str) -> str | None:
+    """Return an error when ``target`` must not be requested."""
+
+    if not _same_http_origin(feed_url, target):
+        return "playwright: calendar fetch left the feed origin"
+    safe, reason = is_safe_url(target)
+    if not safe:
+        return f"playwright: unsafe redirect blocked: {reason}"
+    return None
+
+
+async def _payload_from_context_response(response, url: str) -> dict:
+    headers = getattr(response, "headers", {}) or {}
+    content_type = _response_header(headers, "content-type")
+    text = getattr(response, "text", None)
+    body = text() if callable(text) else ""
+    if asyncio.iscoroutine(body) or isinstance(body, asyncio.Future):
+        body = await body
+    if not isinstance(body, str):
+        body = ""
+    final_url = getattr(response, "url", url)
+    status = getattr(response, "status", 0)
+    return {
+        "status": status,
+        "contentType": content_type,
+        "body": body,
+        "url": final_url if isinstance(final_url, str) else url,
+        "tooLarge": len(body) > 2_000_000,
+    }
+
+
+async def _payload_from_context_request(context, url: str) -> dict:
+    """Read a feed with the browser context client when page fetch cannot run.
+
+    ``APIRequestContext`` follows redirects on its own, and those hops never
+    pass the page route guard. Each hop is a separate request with
+    ``max_redirects=0``. The next URL is checked before it is requested.
+    """
+
+    request = getattr(context, "request", None)
+    get = getattr(request, "get", None)
+    if not callable(get):
+        raise RuntimeError("calendar request is unavailable")
+    current = url
+    seen = {url}
+    for _hop in range(_MAX_CALENDAR_REDIRECTS + 1):
+        response = get(current, max_redirects=0)
+        if asyncio.iscoroutine(response) or isinstance(response, asyncio.Future):
+            response = await response
+        status = getattr(response, "status", 0)
+        if type(status) is not int or status not in _REDIRECT_STATUSES:
+            return await _payload_from_context_response(response, current)
+        location = _response_header(
+            getattr(response, "headers", {}) or {}, "location"
+        ).strip()
+        if not location:
+            raise _CalendarRequestRefusal("playwright: calendar fetch failed")
+        try:
+            target = urljoin(current, location)
+        except ValueError:
+            raise _CalendarRequestRefusal("playwright: calendar fetch failed") from None
+        refusal = _calendar_redirect_refusal(url, target)
+        if refusal is not None:
+            raise _CalendarRequestRefusal(refusal)
+        if target in seen or len(seen) > _MAX_CALENDAR_REDIRECTS:
+            raise _CalendarRequestRefusal(
+                "playwright: calendar redirect limit exceeded"
+            )
+        seen.add(target)
+        current = target
+    raise _CalendarRequestRefusal("playwright: calendar redirect limit exceeded")
+
+
+async def _calendar_from_browser(
+    page,
+    context,
+    url: str,
+    *,
+    navigation_aborted: bool = False,
+) -> ExtractedContent | None:
+    """Fetch one feed inside the admitted browser and parse its events."""
+
+    page_url = getattr(page, "url", "") or ""
+    if not isinstance(page_url, str):
+        page_url = ""
+    # A text/calendar download aborts navigation before a document commits, so
+    # the page stays at about:blank. That blank page is not another origin.
+    blank_after_abort = navigation_aborted and page_url in _BLANK_DOCUMENT_URLS
+    if not blank_after_abort and not _same_http_origin(page_url, url):
+        return ExtractedContent(
+            url=url,
+            error="playwright: calendar page is not on the feed origin",
+        )
+    try:
+        payload = await page.evaluate(_CALENDAR_FETCH_SCRIPT, url)
+    except Exception as exc:
+        logger.debug(
+            "In-page calendar fetch failed reason=fetch_failed class=%s",
+            type(exc).__name__,
+        )
+        try:
+            payload = await _payload_from_context_request(context, url)
+        except _CalendarRequestRefusal as refusal:
+            return ExtractedContent(url=url, error=refusal.error)
+        except Exception as request_exc:
+            logger.debug(
+                "Context calendar fetch failed reason=request_failed class=%s",
+                type(request_exc).__name__,
+            )
+            return ExtractedContent(url=url, error="playwright: calendar fetch failed")
+    if not isinstance(payload, dict):
+        return ExtractedContent(url=url, error="playwright: calendar fetch failed")
+    if payload.get("tooLarge") is True:
+        return ExtractedContent(url=url, error="playwright: calendar feed is too large")
+    status = payload.get("status")
+    if type(status) is not int or not 200 <= status <= 299:
+        shown = status if type(status) is int else "error"
+        return ExtractedContent(url=url, error=f"playwright: calendar HTTP {shown}")
+    fetched_url = payload.get("url")
+    if not isinstance(fetched_url, str) or not fetched_url:
+        fetched_url = url
+    if fetched_url != url:
+        safe, reason = is_safe_url(fetched_url)
+        if not safe:
+            return ExtractedContent(
+                url=url, error=f"playwright: unsafe redirect blocked: {reason}"
+            )
+        if not _same_http_origin(url, fetched_url):
+            return ExtractedContent(
+                url=url, error="playwright: calendar fetch left the feed origin"
+            )
+    body = payload.get("body")
+    content_type = payload.get("contentType")
+    return interpret_calendar_response(
+        fetched_url,
+        body if isinstance(body, str) else "",
+        content_type=content_type if isinstance(content_type, str) else "",
+        extractor=ExtractorName.PLAYWRIGHT,
+    )
+
+
 async def _extract_playwright(
     url: str,
     timeout_ms: int = 15000,
@@ -393,9 +620,25 @@ async def _extract_playwright(
             browser_cleanup_required = True
             return ExtractedContent(url=url, error=failure_text(policy_failure))
         page = await context.new_page()
-        await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+        response = None
+        navigation_aborted = False
+        try:
+            response = await page.goto(
+                url, wait_until="domcontentloaded", timeout=timeout_ms
+            )
+        except Exception as exc:
+            # A text/calendar response can abort document navigation because
+            # the browser downloads it. The context still holds the challenge
+            # cookies, so the feed fetch below can read the body.
+            if share_link is not None or not url_is_calendar(url):
+                raise
+            navigation_aborted = True
+            logger.debug(
+                "Calendar navigation did not render reason=navigation_failed class=%s",
+                type(exc).__name__,
+            )
         final_url = page.url
-        if final_url and final_url != url:
+        if response is not None and final_url and final_url != url:
             safe, reason = is_safe_url(final_url)
             if not safe:
                 return ExtractedContent(
@@ -407,6 +650,19 @@ async def _extract_playwright(
             await _settle_share_render(page, timeout_ms)
         else:
             await asyncio.sleep(1)
+            if (
+                url_is_calendar(url)
+                or url_is_calendar(final_url or "")
+                or content_type_is_calendar(_navigation_content_type(response))
+            ):
+                calendar = await _calendar_from_browser(
+                    page,
+                    context,
+                    url,
+                    navigation_aborted=navigation_aborted,
+                )
+                if calendar is not None:
+                    return calendar
 
         title = await page.title()
         text = ""

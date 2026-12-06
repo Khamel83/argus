@@ -602,6 +602,9 @@ class AcceptedExtractionOutcome:
             extractor_call_count=len(invoked_steps),
             release_identity=self.plan.release_identity,
         )
+        from argus.extraction.calendar import events_from_rendered_text
+
+        legacy.events = events_from_rendered_text(legacy.text)
         return legacy
 
 
