@@ -36,8 +36,8 @@ run_as_root() {
     fi
 }
 
-run_as_root install -m 0644 "$repo_root/argus.service" /etc/systemd/system/argus.service
-run_as_root install -m 0644 "$repo_root/scripts/argus-mcp.service" /etc/systemd/system/argus-mcp.service
+run_as_root install -m 0644 "$repo_root/deploy/systemd/argus.service" /etc/systemd/system/argus.service
+run_as_root install -m 0644 "$repo_root/deploy/systemd/argus-mcp.service" /etc/systemd/system/argus-mcp.service
 run_as_root install -d -m 0750 /etc/argus
 run_as_root install -m 0600 "$ARGUS_MCP_ENV_FILE" /etc/argus/mcp.env
 run_as_root systemctl daemon-reload

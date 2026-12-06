@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Repository layout** — `Caddyfile` moved to `deploy/Caddyfile` (the root
+  Compose file mounts the new path). The systemd units moved to
+  `deploy/systemd/`; `scripts/install-systemd.sh` installs them from there.
+  Retired Mac launchd files and old plans, research notes, and session
+  records were removed; the `archive/2026-12-06-before-cleanup` tag keeps them.
+
 ## [1.9.0] - 2026-12-06
 
 ### Added
