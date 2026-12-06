@@ -2,12 +2,24 @@
 
 ## Argus 1.9.0 release
 
-The release source aligns package, API, and catalog versions, regenerates
-provider attestations, and updates the usage and operations guides.
-Verify [CI](https://github.com/Khamel83/argus/actions/workflows/ci.yml) on
-the merged source before tagging. Then follow the [release verification
-steps](docs/releasing.md#publish). The overnight checkpoint below is the
-last verified production runtime when this release was prepared.
+- Distribution: [PR #333](https://github.com/Khamel83/argus/pull/333)
+  merged as `6ea5a75` after review and
+  [CI](https://github.com/Khamel83/argus/actions/runs/47636722188).
+  [GitHub v1.9.0](https://github.com/Khamel83/argus/releases/tag/v1.9.0),
+  [PyPI](https://pypi.org/project/argus-search/1.9.0/), and the
+  [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Khamel83%2Fargus/versions/1.9.0)
+  were read back. The installed Registry launch listed 15 tools.
+- Homelab: Recheck `gh run view 47637032459 -R Khamel83/argus`.
+  Verify the release digest and compare current, known-good, and the
+  authenticated API after the soak. Then run one free-only MCP smoke check.
+  The last host checkpoint below is still verified. Its Actions wrapper
+  eventually ended in failure despite the completed host receipts.
+- Glama: The frozen build command and stdio discovery passed locally.
+  Open the [Glama build settings](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile)
+  in a connected browser with the maintainer signed in. Test source
+  `6ea5a75` with the checked build spec, then publish and read back 1.9.0.
+  The browser extension connection blocked the native build.
+
 ## Overnight release — December 6, 2026
 
 - Live: source `2fc2b829ac48a30a2c09a6d0dd33dedff1bf37f8` contains the refactor and [#329](https://github.com/Khamel83/argus/pull/329). Live API, current, and known-good agree on the source. The two release records name image `sha256:e4680964b8e1287f206ce0a7bf0930fe240635f5573a403a371e54adbbb81b7b`.
