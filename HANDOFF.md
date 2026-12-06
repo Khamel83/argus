@@ -26,6 +26,12 @@
   `gh run rerun 47637032459 -R Khamel83/argus --failed`. Compare the
   authenticated API, current, and known-good after the 30-minute soak, then
   run one free-only MCP extraction.
+- Hourly check: Omar authorized follow-through. The temporary Mac user
+  job `com.khamel.argus-release-1-9-0` ran at 2:47 AM PT and logged 94.2%
+  to 95.7% busy. It reuses the guarded run when capacity returns. After
+  the soak, it verifies the live API, receipts, containers, and a free-only
+  MCP extraction. It opens the verification records PR and stops after
+  that PR merges. Check the job and its log before starting a manual retry.
 - Glama: Omar deferred the catalog on December 6. The frozen build command
   and stdio discovery passed locally.
   Open the [Glama build settings](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile)

@@ -9,7 +9,8 @@ scorecard capacity admission before cutover. The 2:40 AM PT retry hit
 the same capacity limit. The current deployment still
 serves the earlier refactored source `2fc2b82`. See the
 [public status](docs/STATUS.md). Omar deferred the Glama catalog on
-December 6 and asked to focus on Homelab.
+December 6 and asked to focus on Homelab. Omar approved hourly checks
+until the release is deployed and verified.
 
 ## Argus simplification — December 5, 2026
 
