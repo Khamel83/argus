@@ -2,7 +2,7 @@
 
 Top-level entry points live at the repo root:
 
-- [README.md](../README.md) — user-facing overview, install, quickstart, HTTP API reference, configuration table, FAQ
+- [README.md](../README.md) — overview, installation, and first search
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — dev setup, how to add a provider, PR conventions
 - [CONTEXT.md](../CONTEXT.md) — glossary and architectural concepts that recur in reviews
 - [AGENTS.md](../AGENTS.md) — canonical guide for AI coding agents
@@ -12,6 +12,7 @@ Top-level entry points live at the repo root:
 
 ## In this directory
 
+- [usage.md](usage.md) — CLI, workflows, HTTP, Python, self-hosting, and data locations
 - [mcp-clients.md](mcp-clients.md) — per-client MCP setup, verification, troubleshooting (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Antigravity)
 - [providers.md](providers.md) — full reference for search providers and the content extraction chain
 - [extraction-rejections.md](extraction-rejections.md) — stable, privacy-safe rejection evidence returned by the extraction API

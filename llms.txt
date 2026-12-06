@@ -6,7 +6,7 @@
 
 - [Quickstart and CLI](https://github.com/Khamel83/argus/blob/main/README.md#quickstart): Install `argus-search` on Python 3.11 or later. Set `ARGUS_AUTHORITY_URL` and `ARGUS_AUTHORITY_TOKEN` for production CLI retrieval. Local development uses explicit `ARGUS_MCP_STANDALONE=true`.
 - [MCP setup](https://github.com/Khamel83/argus/blob/main/docs/mcp-clients.md): Install `argus-search[mcp]` for stdio with the same authority inputs, or connect to an authenticated remote MCP listener.
-- [HTTP and Python](https://github.com/Khamel83/argus/blob/main/README.md#http-api): Send a scoped bearer token. Use the shared `HttpAuthorityClient` from Python.
+- [HTTP and Python](https://github.com/Khamel83/argus/blob/main/docs/usage.md#http-api): Send a scoped bearer token. Use the shared `HttpAuthorityClient` from Python.
 - [Provider and extractor policy](https://github.com/Khamel83/argus/blob/main/docs/providers.md): Shared budget and egress routing, with HTTP, guarded browser, and archive extraction.
 - [Status and verification](https://github.com/Khamel83/argus/blob/main/docs/STATUS.md): Dated package, deployment, and live capability evidence.
 - [Integration reference](https://github.com/Khamel83/argus/blob/main/llms-full.txt): API, CLI, MCP, and workflow entry points.
