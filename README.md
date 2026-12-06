@@ -18,7 +18,7 @@ Retrieval platform for AI agents. Argus routes search across 14 providers, recov
 - **14 providers, one API** — free-first tier routing; providers with an exhausted budget are skipped automatically
 - **Zero-key start** — `pip install argus-search` gives you DuckDuckGo + Yahoo immediately, no accounts needed
 - **SearXNG self-host = 70+ engines** — Google, Bing, Yahoo, Startpage, Ecosia, Qwant and more via one Docker container
-- **12-step content extraction** — returns full page text with quality gates, not just links
+- **content extraction** — returns full page text with quality gates, not just links
 - **Opinionated retrieval workflows** — recover dead articles, capture important pages from a site, and build local docs-plus-research packs
 - **Argus-owned corpus storage** — runtime data goes to a writable user data directory, not your repo checkout
 - **Multi-turn sessions** — pass `session_id` for conversational context across searches
@@ -639,14 +639,14 @@ Install the binary: [github.com/h4ckf0r0day/obscura/releases](https://github.com
 ```
 Caller (CLI/HTTP/MCP/Python) → SearchBroker → tier-sorted providers → RRF ranking → response
                                      ↕ SessionStore (optional)
-                            Extractor (on demand) → 12-step fallback chain with quality gates
+                            Extractor (on demand) → HTTP, browser, or archive
 ```
 
 | Module | Responsibility |
 |--------|---------------|
 | `argus/broker/` | Tier-based routing, ranking, dedup, caching, health, budgets |
 | `argus/providers/` | Provider adapters (one per search API) |
-| `argus/extraction/` | 12-step URL extraction fallback chain with quality gates |
+| `argus/extraction/` | URL extraction with quality gates |
 | `argus/sessions/` | Multi-turn session store and query refinement |
 | `argus/api/` | Authenticated production execution authority |
 | `argus/cli/` | HTTP caller in production; direct execution in development |

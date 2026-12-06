@@ -46,9 +46,19 @@ See [../CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-search-provider).
 
 ## Content extractors
 
-Extractors live in `argus/extraction/` and run as a fallback chain. After each
-attempt, `completeness.py` and `quality_gate.py` decide whether the result is
-good enough to return or whether to fall through to the next step.
+The extraction pipeline uses three tiers. HTTP acquisition parses HTML with
+Trafilatura. The browser tier renders JavaScript under the current network
+policy. The archive tier looks up existing copies in Wayback and archive.is.
+Each tier uses the same quality check. An archive result replaces a
+quality-passed live result only if the archive is complete and longer.
+
+Authenticated and residential acquisition follow their existing policies.
+The default mode tries eligible external extractors before archive lookup.
+The `archive_ingest` mode tries archives first. YouTube and supported share
+links use their own acquisition paths.
+
+The table lists individual adapters in the default order. Settings, spend
+authority, and egress can change which adapters Argus calls.
 
 | Order | Step | Module | Setup | Notes |
 |-------|------|--------|-------|-------|

@@ -1,6 +1,6 @@
 # Argus
 
-> Argus is search infrastructure for AI agents. 14 providers with topology-aware routing, Reciprocal Rank Fusion ranking, WolframAlpha computed answers, 12-step content extraction with completeness assessment, universal provenance tracking (egress/machine/source), retrieval workflows, corpus storage, and budget enforcement. Works immediately with DuckDuckGo + Yahoo — no API keys needed. API keys provide 7,000+ free monthly queries, or up to 12,000+ when Parallel's monthly credit is available to an eligible account with a card on file. Connect via HTTP, CLI, MCP server, or Python import.
+> Argus is search infrastructure for AI agents. 14 providers with topology-aware routing, Reciprocal Rank Fusion ranking, WolframAlpha computed answers, content extraction with completeness assessment, universal provenance tracking (egress/machine/source), retrieval workflows, corpus storage, and budget enforcement. Works immediately with DuckDuckGo + Yahoo — no API keys needed. API keys provide 7,000+ free monthly queries, or up to 12,000+ when Parallel's monthly credit is available to an eligible account with a card on file. Connect via HTTP, CLI, MCP server, or Python import.
 
 ## What It Does
 
@@ -23,10 +23,7 @@
 
 ## Content Extraction
 
-> 12-step fallback chain with quality gates and completeness assessment:
-> auth (cookie-based paywall bypass) → trafilatura (local, fast) → Crawl4AI (local JS rendering) → Obscura (stealth headless browser) → Playwright (local headless Chrome) → residential (remote IP) → Jina Reader (external API) → Valyu Contents ($0.001/URL) → Firecrawl (1 credit/page) → You.com Contents ($1/1k pages) → Wayback Machine → archive.is
-> Completeness assessment runs after every step: detects feed truncation (trailing ellipsis, "Read more" markers, mid-sentence endings, abrupt paragraphs, word caps). Confidence >= 0.85 triggers chain continuation for free extractors.
-> First 6 steps need local install. Last 6 are external APIs (work anywhere).
+> HTTP parsing, browser rendering, and archive lookup use shared quality and completeness checks. See docs/providers.md for mode order and optional adapters.
 > POST /api/assess-content to check completeness of text you already have without fetching.
 > SSRF protection blocks private IPs. Domain rate limiting at 10 req/min/domain. Cookie auth for paywalls.
 
@@ -92,7 +89,7 @@
 ## Architecture
 
 > Caller (CLI/HTTP/MCP/Python) → SearchBroker (topology-aware) → routing policy (tier-sorted, egress-policy) → provider executor (budget check → health check → search → provenance injection) → cache → dedupe → RRF ranking → response
-> 12-step content extraction with quality gates, completeness assessment, and adaptive domain memory (SQLite).
+> content extraction with quality gates, completeness assessment, and adaptive domain memory (SQLite).
 
 ## Documentation
 
