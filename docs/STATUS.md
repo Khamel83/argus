@@ -1,6 +1,6 @@
 # Argus status
 
-## December 6, 2026 — Argus 1.9.0 distribution
+## December 6, 2026 — Argus 1.9.0 release
 
 [GitHub v1.9.0](https://github.com/Khamel83/argus/releases/tag/v1.9.0)
 points to source `6ea5a75`. [PyPI](https://pypi.org/project/argus-search/1.9.0/)
@@ -11,14 +11,17 @@ arguments and listed all 15 production MCP tools using inert authority settings.
 [Release CI](https://github.com/Khamel83/argus/actions/runs/47636722188) passed
 3,206 tests with 33 skips on each Python lane. The PostgreSQL lane passed 324.
 
-GHCR serves the verified production candidate
+Homelab serves Argus 1.9.0 from source `6ea5a75` and GHCR image
 `sha256:cb66ab18e26fc29c76ccbb9493ca535359f9838489ea673bb4af99ae518572a2`.
-Homelab reports Argus 1.9.0 from source `6ea5a75` at 11:07 AM PT. The authenticated API, both healthy containers, current, and known-good agreed after the soak. A free-only MCP extraction of PEP 257 returned 1,509 words. Omar approved a temporary 98% scorecard CPU limit. The original 70% limit was restored and its checksum verified at 10:32 AM PT. [Promotion attempt 3](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/3).
+Both containers stayed healthy through the 30-minute soak. The authenticated API,
+current, and known-good agreed. A free-only MCP extraction of PEP 257 returned
+1,509 words. [Promotion attempt 3](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/3).
+
 Glama's hosted catalog build and release are separate from the MCP Registry.
 The frozen Glama install and discovery passed locally. The native catalog
 build and release are deferred.
 
-## December 6, 2026 — verified production checkpoint
+## December 6, 2026 — overnight production checkpoint
 
 The refactored authority and calendar-feed support reached Homelab at
 source `2fc2b82`. Live, current, and known-good agreed after the 30-minute

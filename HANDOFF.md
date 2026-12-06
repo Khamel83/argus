@@ -9,7 +9,16 @@
   [PyPI](https://pypi.org/project/argus-search/1.9.0/), and the
   [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Khamel83%2Fargus/versions/1.9.0)
   were read back. The installed Registry launch listed 15 tools.
-- Homelab: Homelab reports Argus 1.9.0 from source `6ea5a75` at 11:07 AM PT. The authenticated API, both healthy containers, current, and known-good agreed after the soak. A free-only MCP extraction of PEP 257 returned 1,509 words. Omar approved a temporary 98% scorecard CPU limit. The original 70% limit was restored and its checksum verified at 10:32 AM PT. [Promotion attempt 3](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/3).
+- Homelab: 1.9.0 began serving at 10:36 AM PT. The 30-minute soak passed
+  at 11:06 AM PT. The authenticated API, current, and known-good agree
+  on source `6ea5a75`. Both containers are healthy. A free-only MCP
+  extraction of PEP 257 returned 1,509 words at 11:07 AM PT.
+  [Promotion attempt 3](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/3).
+- Capacity: Attempts 1 and 2 timed out before cutover. Omar authorized
+  raising the CPU admission limit from 70% to 98% for attempt 3.
+  The temporary limit ran from 10:25 to 10:32 AM PT, with a 25-minute
+  automatic restore. The original file's checksum matched after restore.
+  The hourly monitor stops after the verification record merges.
 - Glama: Omar deferred the catalog on December 6. The frozen build command
   and stdio discovery passed locally.
   Open the [Glama build settings](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile)
@@ -19,7 +28,7 @@
 
 ## Overnight release — December 6, 2026
 
-- Live: source `2fc2b829ac48a30a2c09a6d0dd33dedff1bf37f8` contains the refactor and [#329](https://github.com/Khamel83/argus/pull/329). Live API, current, and known-good agree on the source. The two release records name image `sha256:e4680964b8e1287f206ce0a7bf0930fe240635f5573a403a371e54adbbb81b7b`.
+- Overnight source: `2fc2b829ac48a30a2c09a6d0dd33dedff1bf37f8` contains the refactor and [#329](https://github.com/Khamel83/argus/pull/329). Live API, current, and known-good agree on the source. The two release records name image `sha256:e4680964b8e1287f206ce0a7bf0930fe240635f5573a403a371e54adbbb81b7b`.
 - Release: the 12:26 AM PT attempt timed out at capacity admission. The 1:05 AM PT retry passed admission and the production gates. At 1:18 AM PT the new source served traffic. At 1:48 AM PT the soak was complete and both records had phase `complete`. [Release attempt](https://github.com/Khamel83/argus/actions/runs/47627246310/attempts/2).
 - Consumer check: at 1:49 AM PT, one free-only MCP extraction of PEP 257 returned 1,509 words through Trafilatura. This check confirms the production MCP retrieval path. The separate LAUSD feed result was outside this check.
 - Recheck: `gh run view 47627246310 -R Khamel83/argus --attempt 2`. Compare the live API with current and known-good. [Overnight report](https://reports.khamel.com/argus/bed-2026-12-06/). The isolated worktree can be reused. The primary checkout has a protected edit.
