@@ -60,7 +60,7 @@ release triggers the package workflow.
 | Glama | Run native discovery against the release source and read back the catalog release. |
 
 Use the checked [Glama build spec](../deploy/glama-build-spec.json) and
-[Glama startup procedure](evidence/2026-10-22-glama-startup-repair.md).
+[Glama startup procedure](https://github.com/Khamel83/argus/blob/archive/2026-12-06-before-cleanup/docs/evidence/2026-10-22-glama-startup-repair.md).
 Publish the native catalog result after the build and discovery pass.
 
 ## Immutable homelab promotion
