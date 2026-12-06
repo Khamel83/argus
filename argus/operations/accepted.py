@@ -1049,6 +1049,35 @@ def _search_outcome(response) -> CanonicalOutcome:
     return CanonicalOutcome.EMPTY
 
 
+def _calendar_event_projection(result) -> list[dict[str, str]]:
+    """Return the parsed feed events on an extraction result."""
+
+    projected = []
+    for event in getattr(result, "events", None) or []:
+        if isinstance(event, Mapping):
+            values = event
+            projected.append(
+                {
+                    "summary": str(values.get("summary", "")),
+                    "start": str(values.get("start", "")),
+                    "end": str(values.get("end", "")),
+                    "location": str(values.get("location", "")),
+                    "uid": str(values.get("uid", "")),
+                }
+            )
+            continue
+        projected.append(
+            {
+                "summary": str(getattr(event, "summary", "")),
+                "start": str(getattr(event, "start", "")),
+                "end": str(getattr(event, "end", "")),
+                "location": str(getattr(event, "location", "")),
+                "uid": str(getattr(event, "uid", "")),
+            }
+        )
+    return projected
+
+
 def _extract_projection(
     result,
     *,
@@ -1093,6 +1122,7 @@ def _extract_projection(
         "url": result.url,
         "title": result.title,
         "text": result.text,
+        "events": _calendar_event_projection(result),
         "author": result.author,
         "date": result.date,
         "word_count": result.word_count,

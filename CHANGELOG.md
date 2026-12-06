@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Calendar feeds (#278)** — a `text/calendar` body, a URL that ends in
+  `.ics`, or a URL with an `ical` path segment returns parsed events
+  (`summary`, `start`, `end`, `location`, `uid`). Allow-listed public browser
+  hosts read that body with a same-origin fetch inside the admitted browser,
+  so a Cloudflare challenge cookie is available and the feed is not read as
+  page text.
 - **Public browser allow-list (`ARGUS_PUBLIC_BROWSER_DOMAINS`, #264)** — off by
   default. Public, credential-free HTTPS pages on the listed domains may use
   the browser path with no browser-network attestation. They run in a

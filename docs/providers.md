@@ -52,6 +52,13 @@ policy. The archive tier looks up existing copies in Wayback and archive.is.
 Each tier uses the same quality check. An archive result replaces a
 quality-passed live result only if the archive is complete and longer.
 
+A `text/calendar` response, or a URL whose path ends in `.ics` or has an
+`ical` segment, is a calendar feed. Argus parses that feed and returns the
+events (`summary`, `start`, `end`, `location`, `uid`) instead of page text.
+On an `ARGUS_PUBLIC_BROWSER_DOMAINS` host, Argus reads the feed with a
+same-origin fetch inside the admitted browser after that browser has passed
+the origin challenge.
+
 Authenticated and residential acquisition follow their existing policies.
 The default mode tries eligible external extractors before archive lookup.
 The `archive_ingest` mode tries archives first. YouTube and supported share
