@@ -1,4 +1,11 @@
 # Handoff
+## Overnight release — December 6, 2026
+
+- Goal: deploy and verify the Argus refactor through the normal release gates. Source `2fc2b82` includes the refactor and the merged calendar-feed change. [CI](https://github.com/Khamel83/argus/actions/runs/47627246306) passed.
+- At 12:30 AM PT, live and known-good still report `ba188df`. The [newest release](https://github.com/Khamel83/argus/actions/runs/47627246310) timed out at admission. Twelve samples that count I/O wait measured 88–97% busy against the 70% limit.
+- Watch for capacity through 5 AM PT. When the current gate shows headroom, retry the exact built image. Keep existing limits and other workloads in place. Recheck with `gh run view 47627246310 -R Khamel83/argus`.
+- After admission, check cutover, the soak, and one downstream retrieval result. [Overnight report](https://reports.khamel.com/argus/bed-2026-12-06/).
+
 ## Argus simplification — December 5, 2026
 
 - Source: `25b19d0` contains the refactor. [Providers](https://github.com/Khamel83/argus/pull/319), [extraction](https://github.com/Khamel83/argus/pull/320), [transport](https://github.com/Khamel83/argus/pull/321), [deadlines](https://github.com/Khamel83/argus/pull/322), and [guides](https://github.com/Khamel83/argus/pull/323) merged. The package has 704 fewer Python lines. The refactor removes zero files.

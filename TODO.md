@@ -5,7 +5,7 @@
 - [x] Share retrieval transport across CLI, MCP, and Python. [PR #321](https://github.com/Khamel83/argus/pull/321).
 - [x] Use the planner's provider deadline in both broker paths. [PR #322](https://github.com/Khamel83/argus/pull/322).
 - [x] Remove unused settings from the examples and update the extraction guides. [PR #323](https://github.com/Khamel83/argus/pull/323).
-- [ ] Retry guarded promotion when host CPU permits it. Verify the deployed source and one downstream retrieval result. The December 5 attempt expired at scorecard admission. [Release for `25b19d0`](https://github.com/Khamel83/argus/actions/runs/47586217171).
+- [ ] Promote the latest tested image that includes the refactor. Watch the capacity gate overnight. Verify live source, soak, and one downstream result. [Release for `2fc2b82`](https://github.com/Khamel83/argus/actions/runs/47627246310).
 
 ## Third Street caller faults (#259) — November 26, 2026
 
