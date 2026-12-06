@@ -9,29 +9,16 @@
   [PyPI](https://pypi.org/project/argus-search/1.9.0/), and the
   [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Khamel83%2Fargus/versions/1.9.0)
   were read back. The installed Registry launch listed 15 tools.
-- Homelab: GHCR serves candidate
-  `sha256:cb66ab18e26fc29c76ccbb9493ca535359f9838489ea673bb4af99ae518572a2`.
-  [Attempt 1](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/1)
-  reached the scorecard but timed out at its nested capacity check at
-  2:27 AM PT. Samples after failure showed 95.5% to 97.6% CPU busy including
-  I/O wait. The gate requires less than 70%. No cutover occurred and the two
-  containers stayed healthy. [Attempt 2](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/2)
-  timed out at scorecard capacity admission at 2:40 AM PT. The live API,
-  current, and known-good still point to `2fc2b82`. One-minute host CPU
-  averages from 2:00 through 2:36 AM PT had a 95.9% median. All were above
-  the admission limit. Samples attribute the pressure to multiple
-  workloads and I/O wait. See the
-  [Infra capacity issue](https://github.com/Khamel83/infra/issues/1928).
-  After load falls below the gate, retry with
-  `gh run rerun 47637032459 -R Khamel83/argus --failed`. Compare the
-  authenticated API, current, and known-good after the 30-minute soak, then
-  run one free-only MCP extraction.
-- Hourly check: Omar authorized follow-through. The temporary Mac user
-  job `com.khamel.argus-release-1-9-0` ran at 2:47 AM PT and logged 94.2%
-  to 95.7% busy. It reuses the guarded run when capacity returns. After
-  the soak, it verifies the live API, receipts, containers, and a free-only
-  MCP extraction. It opens the verification records PR and stops after
-  that PR merges. Check the job and its log before starting a manual retry.
+- Homelab: 1.9.0 began serving at 10:36 AM PT. The 30-minute soak passed
+  at 11:06 AM PT. The authenticated API, current, and known-good agree
+  on source `6ea5a75`. Both containers are healthy. A free-only MCP
+  extraction of PEP 257 returned 1,509 words at 11:07 AM PT.
+  [Promotion attempt 3](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/3).
+- Capacity: Attempts 1 and 2 timed out before cutover. Omar authorized
+  raising the CPU admission limit from 70% to 98% for attempt 3.
+  The temporary limit ran from 10:25 to 10:32 AM PT, with a 25-minute
+  automatic restore. The original file's checksum matched after restore.
+  The hourly monitor stops after the verification record merges.
 - Glama: Omar deferred the catalog on December 6. The frozen build command
   and stdio discovery passed locally.
   Open the [Glama build settings](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile)
@@ -41,7 +28,7 @@
 
 ## Overnight release — December 6, 2026
 
-- Live: source `2fc2b829ac48a30a2c09a6d0dd33dedff1bf37f8` contains the refactor and [#329](https://github.com/Khamel83/argus/pull/329). Live API, current, and known-good agree on the source. The two release records name image `sha256:e4680964b8e1287f206ce0a7bf0930fe240635f5573a403a371e54adbbb81b7b`.
+- Overnight source: `2fc2b829ac48a30a2c09a6d0dd33dedff1bf37f8` contains the refactor and [#329](https://github.com/Khamel83/argus/pull/329). Live API, current, and known-good agree on the source. The two release records name image `sha256:e4680964b8e1287f206ce0a7bf0930fe240635f5573a403a371e54adbbb81b7b`.
 - Release: the 12:26 AM PT attempt timed out at capacity admission. The 1:05 AM PT retry passed admission and the production gates. At 1:18 AM PT the new source served traffic. At 1:48 AM PT the soak was complete and both records had phase `complete`. [Release attempt](https://github.com/Khamel83/argus/actions/runs/47627246310/attempts/2).
 - Consumer check: at 1:49 AM PT, one free-only MCP extraction of PEP 257 returned 1,509 words through Trafilatura. This check confirms the production MCP retrieval path. The separate LAUSD feed result was outside this check.
 - Recheck: `gh run view 47627246310 -R Khamel83/argus --attempt 2`. Compare the live API with current and known-good. [Overnight report](https://reports.khamel.com/argus/bed-2026-12-06/). The isolated worktree can be reused. The primary checkout has a protected edit.
