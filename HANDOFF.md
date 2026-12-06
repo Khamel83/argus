@@ -15,12 +15,19 @@
   reached the scorecard but timed out at its nested capacity check at
   2:27 AM PT. Samples after failure showed 95.5% to 97.6% CPU busy including
   I/O wait. The gate requires less than 70%. No cutover occurred and the two
-  containers stayed healthy. Current and known-good still point to `2fc2b82`.
+  containers stayed healthy. [Attempt 2](https://github.com/Khamel83/argus/actions/runs/47637032459/attempts/2)
+  timed out at scorecard capacity admission at 2:40 AM PT. The live API,
+  current, and known-good still point to `2fc2b82`. One-minute host CPU
+  averages from 2:00 through 2:36 AM PT had a 95.9% median. All were above
+  the admission limit. Samples attribute the pressure to multiple
+  workloads and I/O wait. See the
+  [Infra capacity issue](https://github.com/Khamel83/infra/issues/1928).
   After load falls below the gate, retry with
   `gh run rerun 47637032459 -R Khamel83/argus --failed`. Compare the
   authenticated API, current, and known-good after the 30-minute soak, then
   run one free-only MCP extraction.
-- Glama: The frozen build command and stdio discovery passed locally.
+- Glama: Omar deferred the catalog on December 6. The frozen build command
+  and stdio discovery passed locally.
   Open the [Glama build settings](https://glama.ai/mcp/servers/Khamel83/argus/admin/dockerfile)
   in a connected browser with the maintainer signed in. Test source
   `6ea5a75` with the checked build spec, then publish and read back 1.9.0.

@@ -14,13 +14,14 @@ arguments and listed all 15 production MCP tools using inert authority settings.
 GHCR serves the verified production candidate
 `sha256:cb66ab18e26fc29c76ccbb9493ca535359f9838489ea673bb4af99ae518572a2`.
 The [Homelab promotion](https://github.com/Khamel83/argus/actions/runs/47637032459)
-timed out during scorecard capacity admission at 2:27 AM PT before cutover.
+timed out during scorecard capacity admission at 2:27 AM PT and again at
+2:40 AM PT. Both attempts ended before cutover.
 Both containers stayed healthy and the live API and release records still
 identify the checkpoint below. Promotion can retry when the host has
 capacity.
 Glama's hosted catalog build and release are separate from the MCP Registry.
 The frozen Glama install and discovery passed locally. The native catalog
-build and release remain open.
+build and release are deferred.
 
 ## December 6, 2026 — verified production checkpoint
 
