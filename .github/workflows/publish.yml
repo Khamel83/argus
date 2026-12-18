@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install build tools
-        run: pip install build twine uv==0.11.26
+        run: pip install build twine uv==0.13.14
 
       - name: Sync release dependencies
         run: uv sync --frozen

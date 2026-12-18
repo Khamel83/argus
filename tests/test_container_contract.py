@@ -14,8 +14,8 @@ def test_production_image_uses_matched_digest_pinned_playwright_base():
 
     assert (
         dockerfile.count(
-            "mcr.microsoft.com/playwright/python:v1.58.0-noble"
-            "@sha256:678457c4c323b981d8b4befc57b95366bb1bb6aa30057b1269f6b171e8d9975a"
+            "mcr.microsoft.com/playwright/python:v1.66.0-noble"
+            "@sha256:3bf4f79ee1a783259b966e0b6f5ec2275c50090afdcb08b12bb4cc03d53396d0"
         )
         == 2
     )
@@ -58,7 +58,7 @@ def test_canary_classifies_browser_and_playwright_driver_processes():
 
     assert (
         _runtime_kind(
-            "/ms-playwright/chromium_headless_shell-1208/"
+            "/ms-playwright/chromium_headless_shell-1259/"
             "chrome-headless-shell-linux64/chrome-headless-shell"
         )
         == "browser"

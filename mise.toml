@@ -8,7 +8,7 @@ UV_PYTHON_DOWNLOADS = "never"
 [tasks.env-sync]
 description = "Sync this checkout's development environment from uv.lock"
 run = [
-  'test "$(uv --version | cut -d " " -f 2)" = "0.11.26"',
+  'test "$(uv --version | cut -d " " -f 2)" = "0.13.14"',
   "uv sync --locked --extra dev --extra mcp",
 ]
 
