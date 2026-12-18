@@ -49,7 +49,7 @@ def test_release_workflow_builds_once_and_submits_a_hardened_request():
     ) in text
     assert (
         "tailscale/github-action@"
-        "780049a30b6ff5c378a9e7b389d15ece7a204888 # v4.1.3"
+        "064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0"
     ) in text
     assert "tags: tag:argus-deployer" in text
     assert "ping: homelab" in text

@@ -138,7 +138,7 @@ def test_pull_request_ci_builds_the_production_image_without_pushing():
     assert "image-build:" in ci
     assert (
         "docker/build-push-action@"
-        "ca052bb54ab0790a636c9b5f226502c73d547a25 # v5"
+        "c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0"
     ) in ci
     assert "push: false" in ci
     assert "VCS_REF=${{ github.sha }}" in ci
