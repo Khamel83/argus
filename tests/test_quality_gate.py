@@ -85,6 +85,14 @@ class TestQualityGate:
         result = self.gate.evaluate(text, "https://example.com/article")
         assert result.decision == GateResult.PASS
 
+    def test_q11_domain_strips_only_leading_www(self):
+        """Q11: Only a leading www. label should be removed."""
+        text = " ".join(["word"] * 200)
+        result = self.gate.evaluate(text, "https://www.example.com/x")
+        assert result.metadata["domain"] == "example.com"
+        result = self.gate.evaluate(text, "https://sub.www.example.com/x")
+        assert result.metadata["domain"] == "sub.www.example.com"
+
     def test_quick_check_fast_reject(self):
         """quick_check should reject short content immediately."""
         text = " ".join(["word"] * 20)
