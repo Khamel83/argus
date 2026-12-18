@@ -1,6 +1,6 @@
 # Contributing to Argus
 
-Argus development uses Python 3.12.13 through mise 2026.10.2 and uv 0.11.26.
+Argus development uses Python 3.12.13 through mise 2026.10.2 and uv 0.13.14.
 The published package still supports Python 3.11+; CI retains separate 3.11
 and 3.13 compatibility lanes. This setup wraps the existing uv environment.
 
@@ -24,7 +24,7 @@ mise run env-sync
 - Provider adapters live in `argus/providers/` and implement `BaseProvider`
 
 Install mise using its [official instructions](https://mise.jdx.dev/getting-started.html).
-Keep the existing uv installation at 0.11.26; [uv's installation guide](https://docs.astral.sh/uv/getting-started/installation/)
+Keep the existing uv installation at 0.13.14; [uv's installation guide](https://docs.astral.sh/uv/getting-started/installation/)
 describes supported installers. `env-sync` refuses a different uv version.
 `UV_PYTHON` comes from the selected mise tool path, including CI overrides,
 and `UV_PYTHON_DOWNLOADS=never` prevents uv from selecting another runtime.

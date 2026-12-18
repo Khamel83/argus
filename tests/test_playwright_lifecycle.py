@@ -353,8 +353,8 @@ def test_browser_status_reports_manifest_capability_and_loaded_state(monkeypatch
                 "declared": True,
                 "available": True,
                 "sandbox_required": True,
-                "playwright_version": "1.58.0",
-                "revision": "1208",
+                "playwright_version": "1.66.0",
+                "revision": "1259",
             }
         ),
     )
