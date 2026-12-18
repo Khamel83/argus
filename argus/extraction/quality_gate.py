@@ -139,7 +139,7 @@ class QualityGate:
         min_words = THRESHOLDS.get(content_type, 100)
 
         parsed = urlparse(source_url)
-        domain = parsed.netloc.replace('www.', '').lower()
+        domain = parsed.netloc.lower().removeprefix('www.')
         metadata['domain'] = domain
 
         is_archive = (
