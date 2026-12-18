@@ -41,7 +41,7 @@ def normalize_url(url: str) -> str:
 def extract_domain(url: str) -> str:
     """Extract the domain from a URL."""
     try:
-        return urlparse(url).netloc.lower().lstrip("www.")
+        return urlparse(url).netloc.lower().removeprefix("www.")
     except Exception:
         return ""
 

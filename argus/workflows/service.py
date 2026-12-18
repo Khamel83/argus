@@ -3233,7 +3233,7 @@ class WorkflowService:
                 title=artifact["title"],
                 text=artifact_text,
                 word_count=artifact["word_count"],
-                domain=urlparse(artifact["url"]).netloc.lower().lstrip("www."),
+                domain=urlparse(artifact["url"]).netloc.lower().removeprefix("www."),
                 role=role,
                 source_type=source_type,
                 extractor=extractor,
