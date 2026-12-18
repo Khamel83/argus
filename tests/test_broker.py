@@ -2917,3 +2917,11 @@ def test_distinct_domains_ignores_malformed_urls():
 
     results = {"ddg": [result("http://[bad/x"), result("https://ok.example/y")]}
     assert _distinct_domains(results) == 1
+
+
+def test_extract_domain_strips_only_a_leading_www_label():
+    from argus.broker.dedupe import extract_domain
+
+    assert extract_domain("https://www.example.com/a") == "example.com"
+    assert extract_domain("https://web.com/a") == "web.com"
+    assert extract_domain("https://wwwexample.com/a") == "wwwexample.com"

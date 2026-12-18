@@ -18,3 +18,11 @@ from argus.operations.site_acquisition import _same_site
 )
 def test_same_site_accepts_only_root_hostname_and_its_subdomains(url, expected):
     assert _same_site(url, "victim.co.uk") is expected
+
+
+def test_domain_root_strips_only_a_leading_www_label():
+    from argus.operations.site_acquisition import domain_root
+
+    assert domain_root("www.example.com") == "example.com"
+    assert domain_root("wwwexample.com") == "wwwexample.com"
+    assert domain_root("web.com") == "web.com"

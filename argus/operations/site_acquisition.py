@@ -25,7 +25,7 @@ class _LinkParser(HTMLParser):
 
 
 def domain_root(hostname: str) -> str:
-    host = hostname.lower().lstrip("www.")
+    host = hostname.lower().removeprefix("www.")
     parts = [part for part in host.split(".") if part]
     return host if len(parts) <= 2 else ".".join(parts[-2:])
 
