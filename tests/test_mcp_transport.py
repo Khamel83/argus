@@ -1240,9 +1240,9 @@ def test_package_metadata_exactly_pins_the_audited_mcp_sdk():
     metadata = tomllib.loads((root / "pyproject.toml").read_text())
     lock = (root / "uv.lock").read_text()
 
-    assert metadata["project"]["optional-dependencies"]["mcp"] == ["mcp==2.0.0"]
-    assert 'name = "mcp", marker = "extra == \'mcp\'", specifier = "==2.0.0"' in lock
-    assert importlib.metadata.version("mcp") == "2.0.0"
+    assert metadata["project"]["optional-dependencies"]["mcp"] == ["mcp==2.3.0"]
+    assert 'name = "mcp", marker = "extra == \'mcp\'", specifier = "==2.3.0"' in lock
+    assert importlib.metadata.version("mcp") == "2.3.0"
 
 
 def test_network_serve_binds_sdk_app_to_validated_argus_registration(monkeypatch):

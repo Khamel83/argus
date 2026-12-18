@@ -36,7 +36,7 @@
         {
           "type": "named",
           "name": "--with",
-          "value": "mcp==2.0.0"
+          "value": "mcp==2.3.0"
         }
       ],
       "packageArguments": [
