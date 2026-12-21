@@ -31,10 +31,11 @@ def is_soft_404(text: str) -> bool:
         text: Extracted text content (not raw HTML)
 
     Returns:
-        True if this appears to be a soft 404
+        True only when a compiled error pattern matches. Missing or short
+        text is not a soft 404; length belongs to a separate quality check.
     """
-    if not text or len(text) < 200:
-        return True
+    if not text:
+        return False
 
     # Check first 5000 chars where error messages appear
     check_text = text[:5000].lower()

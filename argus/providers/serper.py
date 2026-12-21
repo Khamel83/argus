@@ -52,7 +52,7 @@ class SerperProvider(BaseProvider):
             "q": query.query,
             "num": query.max_results,
         }
-        self._freshness_params(query)
+        payload.update(self._freshness_params(query))
         request_evidence = self._request_evidence(
             query,
             timeout_seconds=self._attempt_timeout(query),

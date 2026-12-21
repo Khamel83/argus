@@ -112,10 +112,11 @@ class TestSoft404:
         text = "Page not found. Sorry, we couldn't find that page."
         assert is_soft_404(text) is True
 
-    def test_short_text_is_soft_404(self):
-        """Very short text is treated as soft 404."""
-        assert is_soft_404("hello") is True
-        assert is_soft_404("") is True
+    def test_short_text_is_not_soft_404(self):
+        """Short or empty text is not a soft 404 unless an error pattern matches."""
+        assert is_soft_404("hello") is False
+        assert is_soft_404("") is False
+        assert is_soft_404("page not found") is True
 
     def test_good_content_not_soft_404(self):
         """Normal article content is not a soft 404."""

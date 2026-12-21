@@ -79,6 +79,22 @@ class TestSessionStore:
         result = store.add_query("missing", query="test")
         assert result is None
 
+    def test_add_query_loads_uncached_persisted_session(self, tmp_path):
+        from argus.persistence.search_ledger import create_search_ledger_repository
+
+        database_url = f"sqlite:///{tmp_path / 'uncached-session.db'}"
+        repository = create_search_ledger_repository(database_url)
+        writer = SessionStore(repository=repository)
+        writer.create_session("durable")
+
+        reader = SessionStore(repository=create_search_ledger_repository(database_url))
+        reader._sessions.clear()
+        loaded = reader.add_query("durable", query="follow up", results_count=2)
+
+        assert loaded is not None
+        assert [record.query for record in loaded.queries] == ["follow up"]
+        assert reader.add_query("missing", query="no row") is None
+
     def test_add_extracted_url(self):
         store = SessionStore(persist=False)
         session = store.create_session(session_id="s1")
