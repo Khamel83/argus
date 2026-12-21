@@ -520,6 +520,27 @@ class TestSerperProvider:
         assert results[0].url == "https://google.com"
         assert trace.status == "success"
 
+    @pytest.mark.asyncio
+    async def test_search_merges_freshness_params(self):
+        from argus.providers.serper import SerperProvider
+
+        p = SerperProvider(ProviderConfig(enabled=True, api_key="key"))
+        with patch.object(p, "_freshness_params", return_value={"tbs": "qdr:w"}):
+            with patch("argus.providers.serper.httpx.AsyncClient") as mock_client_cls:
+                mock_client_cls.return_value.post = AsyncMock(
+                    return_value=_make_mock_response({"organic": []})
+                )
+                mock_client_cls.return_value.__aenter__ = AsyncMock(
+                    return_value=mock_client_cls.return_value
+                )
+                mock_client_cls.return_value.__aexit__ = AsyncMock(return_value=False)
+
+                await p.search(SearchQuery(query="google"))
+                sent = mock_client_cls.return_value.post.await_args.kwargs["json"]
+
+        assert sent["tbs"] == "qdr:w"
+        assert sent["q"] == "google"
+
 
 # --- Tavily ---
 

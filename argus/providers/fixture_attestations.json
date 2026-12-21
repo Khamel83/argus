@@ -261,8 +261,8 @@
     "serper": {
       "attestation": {
         "adapter_class": "SerperProvider",
-        "adapter_code_sha256": "f12f6018d1eddac15e30760beaf23409db621b25b58128e901db54479e9ad5fd",
-        "adapter_identity_sha256": "68f175d953d044966153f6f2f06aa16c400133f488cecb0fb518078b66e6ce93",
+        "adapter_code_sha256": "8cbe2ee1df32d02bd019d018b7a016db49d2441d1f2ea1aa54bb32eee2612b16",
+        "adapter_identity_sha256": "c782c19a236bf3486a7bbc1ca5de75192698c89365d748e123f67a26874ed461",
         "adapter_module": "argus.providers.serper",
         "fixture_case_digest": "75191e9ea47c65ab04ed51c204a592d56dd0c30706cbeed5bb7875fe8e316db3",
         "fixture_manifest_sha256": "5c91f6b6a9717042b8474ba8125645a4693b5ef10156de0bbbcb9207bdb44a43",
@@ -288,7 +288,7 @@
           "providers/fixture_attestation.py"
         ]
       },
-      "evidence_ref": "attestation:29a20bd1cb11dec8734e277e138c5702e10ccdade5d283b2"
+      "evidence_ref": "attestation:a3473be780cc950ffb939b40a9ff823b812eff749e4156d6"
     },
     "tavily": {
       "attestation": {

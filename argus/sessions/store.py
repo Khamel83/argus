@@ -74,7 +74,11 @@ class SessionStore:
         mode: str = "discovery",
         results_count: int = 0,
     ) -> Optional[Session]:
-        session = self._sessions.get(session_id)
+        session = (
+            self._load_session(session_id)
+            if self._persist and self._db
+            else self._sessions.get(session_id)
+        )
         if session is None:
             return None
         record = QueryRecord(
@@ -91,6 +95,8 @@ class SessionStore:
                 results_count=results_count,
             )
             session = self._load_session(session_id)
+            if session is None:
+                return None
         else:
             session.queries.append(record)
         logger.debug(
